@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Personal: al dar acceso, el panel busca la cuenta por su correo de ingreso, crea el perfil si falta y avisa si el correo figura en el perfil de otra cuenta (antes el rol podía quedar en una cuenta distinta).
 - Móvil: los comunicados y carriles de productos respetan el margen lateral; Mis pedidos, el detalle del pedido y Pedido fijo ya no se desbordan; la tarjeta de acceso mantiene su margen derecho.
 - Vista previa (GitHub Pages): el ingreso con la cuenta de prueba fallaba porque los pedidos de ejemplo usaban productos del catálogo anterior.
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
