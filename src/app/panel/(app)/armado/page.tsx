@@ -1,12 +1,13 @@
 /** Panel → Checklist de armado: verificar el contenido y los datos de cada pedido antes de que salga. Ver decisión 0018. */
 
-import { TriangleAlert } from "lucide-react"
+import { ChevronDown, TriangleAlert } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
 import { Card, EmptyState, FilterChip, withParams } from "@/components/panel/filters"
 import { PanelPageSkeleton } from "@/components/panel/page-skeleton"
 import { PanelContent, PanelHeader } from "@/components/panel/panel-header"
+import { ScrollList } from "@/components/panel/scroll-list"
 import { SearchFilters } from "@/components/panel/search-filters"
 import { OrderStatusPill, Tag } from "@/components/panel/status-pill"
 import { balanceDueCents } from "@/domain/delivery"
@@ -105,51 +106,62 @@ async function PackingBoard({ searchParams }: { searchParams: Promise<SP> }) {
             </EmptyState>
           </Card>
         ) : (
-          <ul className="grid items-start gap-4 xl:grid-cols-2">
-            {shown.map(({ order: o, stop, packed, editable, alerts }) => (
-              <li key={o.id}>
-                <Card className="flex flex-col gap-4 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h2 className="text-title-md">
-                        {o.code} · {o.contactName}
-                      </h2>
-                      <p className="text-body-sm text-muted-foreground">
-                        Parada {stop} · {o.districtName} · {o.addressLine}
-                      </p>
-                      <p className="text-body-sm text-muted-foreground">Saldo por cobrar {formatPEN(balanceDueCents(o))}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <OrderStatusPill status={o.status} />
-                      {packed && <Tag tone="green">Armado</Tag>}
-                    </div>
-                  </div>
-                  {o.notes && <p className="rounded-xl bg-muted/60 px-4 py-3 text-body-md">Nota del cliente: {o.notes}</p>}
-                  {alerts.length > 0 && (
-                    <div className="flex items-start gap-2 rounded-xl bg-kraft/50 px-4 py-3 text-body-md">
-                      <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-                      <div>
-                        <ul>
-                          {alerts.map((a) => (
-                            <li key={a}>{a}</li>
-                          ))}
-                        </ul>
-                        <Link href={`/panel/pedidos?fecha=${fecha}&id=${o.code}`} className="font-semibold underline underline-offset-4">
-                          Revisar en Pedidos
-                        </Link>
+          <ScrollList label="Pedidos por armar y armados">
+            <ul className="flex flex-col gap-3">
+              {shown.map(({ order: o, stop, packed, editable, alerts }) => (
+                <li key={o.id}>
+                  <Card>
+                    {/* Plegado para ver muchos pedidos a la vez; si la búsqueda deja uno solo, se abre. */}
+                    <details className="group" open={shown.length === 1}>
+                      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
+                        <div className="min-w-0 flex-1">
+                          <h2 className="text-title-md">
+                            {o.code} · {o.contactName}
+                          </h2>
+                          <p className="text-body-sm text-muted-foreground">
+                            Parada {stop} · {o.districtName} · {o.lines.length} {o.lines.length === 1 ? "producto" : "productos"}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <OrderStatusPill status={o.status} />
+                            {packed && <Tag tone="green">Armado</Tag>}
+                            {alerts.length > 0 && <Tag tone="kraft">{alerts.length === 1 ? "1 aviso" : `${alerts.length} avisos`}</Tag>}
+                          </div>
+                        </div>
+                        <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+                      </summary>
+                      <div className="flex flex-col gap-4 px-4 pb-4">
+                        <p className="text-body-sm text-muted-foreground">
+                          {o.addressLine} · Saldo por cobrar {formatPEN(balanceDueCents(o))}
+                        </p>
+                        {o.notes && <p className="rounded-xl bg-muted/60 px-4 py-3 text-body-md">Nota del cliente: {o.notes}</p>}
+                        {alerts.length > 0 && (
+                          <div className="flex items-start gap-2 rounded-xl bg-kraft/50 px-4 py-3 text-body-md">
+                            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+                            <div>
+                              <ul>
+                                {alerts.map((a) => (
+                                  <li key={a}>{a}</li>
+                                ))}
+                              </ul>
+                              <Link href={`/panel/pedidos?fecha=${fecha}&id=${o.code}`} className="font-semibold underline underline-offset-4">
+                                Revisar en Pedidos
+                              </Link>
+                            </div>
+                          </div>
+                        )}
+                        <PackingForm
+                          orderId={o.id}
+                          packed={packed}
+                          editable={editable}
+                          lines={o.lines.map((l) => ({ id: l.id, name: l.productName, quantity: packingQuantity(l) }))}
+                        />
                       </div>
-                    </div>
-                  )}
-                  <PackingForm
-                    orderId={o.id}
-                    packed={packed}
-                    editable={editable}
-                    lines={o.lines.map((l) => ({ id: l.id, name: l.productName, quantity: packingQuantity(l) }))}
-                  />
-                </Card>
-              </li>
-            ))}
-          </ul>
+                    </details>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </ScrollList>
         )}
       </PanelContent>
     </>

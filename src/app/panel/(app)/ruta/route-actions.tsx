@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import { customerWhatsappUrl } from "@/config/brand"
 import { moveRouteStopAction, resetRouteOrderAction, saveShoppingNoteAction } from "@/server/actions/admin-ops"
 
@@ -31,19 +32,14 @@ export function MoveButtons({ fecha, orderId, code, position, total }: { fecha: 
     })
   return (
     <div className="flex w-full shrink-0 gap-1 pl-11 sm:w-auto sm:pl-0">
-      <select
+      <Select
         aria-label={`Posición de ${code}`}
-        className="h-11 rounded-lg border border-border bg-background px-2 text-body-md tabular-nums"
-        value={position}
+        className="w-18"
+        value={String(position)}
         disabled={pending || total < 2}
-        onChange={(e) => move(Number(e.target.value))}
-      >
-        {Array.from({ length: total }, (_, i) => (
-          <option key={i} value={i + 1}>
-            {i + 1}
-          </option>
-        ))}
-      </select>
+        options={Array.from({ length: total }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
+        onValueChange={(v) => move(Number(v))}
+      />
       <Button size="icon" variant="outline" aria-label="Subir parada" disabled={pending || position === 1} onClick={() => move(position - 1)}>
         <ArrowUp className="size-5" aria-hidden />
       </Button>

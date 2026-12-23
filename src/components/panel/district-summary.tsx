@@ -9,7 +9,7 @@ export function DistrictSummaryCard({ districts }: { districts: readonly Distric
   return (
     <Card className="p-5">
       <h2 className="text-title-md">Entregas por distrito</h2>
-      <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 sm:gap-x-8 xl:grid-cols-3">
         {districts.map((d) => (
           <li key={d.slug} className={cn("flex flex-col gap-1.5", d.scheduled === 0 && "text-muted-foreground")}>
             <div className="flex items-baseline justify-between gap-3">

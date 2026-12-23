@@ -25,6 +25,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Ruta: **orden automático** de las paradas desde Jirón Diego de Almagro (Jesús María), por distrito, calle y número. Se puede llevar cualquier parada a otra posición y volver al orden automático (decisión 0016). Variable opcional `ROUTE_ORIGIN_ADDRESS`.
 - Ruta: entregas por distrito, programadas y completadas.
 - Panel: menú **Checklist de armado** (`/panel/armado`) con verificación por producto, avisos de datos y cantidades; antes era una casilla dentro de Ruta (decisión 0018).
+- Panel: las listas largas de Ruta y Checklist de armado tienen desplazamiento propio (`ScrollList`) y los pedidos por armar se muestran plegados, para que la página no crezca con la cantidad de pedidos.
 - Panel: menú **Resumen** (`/panel/resumen`, solo Administración) con pedidos programados, en ruta y completados, actualizado cada 5 segundos (decisión 0017).
 - Rol **Repartidor**: solo abre `/panel/repartos` (repartos del día, contacto del cliente, saldo por cobrar, salir a entregar, cobrar y marcar entregado). Se asigna en Panel → Usuarios y su sesión dura 3 horas (decisión 0014). Requiere la migración `20261223180000_rol_repartidor`.
 - Panel: cierre de sesión tras 10 minutos sin actividad, con aviso en pantalla y sonido 2 minutos antes para continuar o cerrar sesión (decisión 0013). No afecta a la tienda.

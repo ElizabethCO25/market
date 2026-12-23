@@ -8,6 +8,7 @@ import { Card, EmptyState, FilterChip, withParams } from "@/components/panel/fil
 import { DistrictSummaryCard } from "@/components/panel/district-summary"
 import { PanelPageSkeleton } from "@/components/panel/page-skeleton"
 import { PanelContent, PanelHeader } from "@/components/panel/panel-header"
+import { ScrollList } from "@/components/panel/scroll-list"
 import { SearchFilters } from "@/components/panel/search-filters"
 import { OrderStatusPill, Tag } from "@/components/panel/status-pill"
 import { Button } from "@/components/ui/button"
@@ -139,21 +140,23 @@ async function RouteBoard({ searchParams }: { searchParams: Promise<SP> }) {
                     <span className="text-body-sm text-muted-foreground">Se envía la lista completa, sin filtros.</span>
                   )}
                 </div>
-                <ul className="flex flex-col gap-4">
-                  {shopping.map((s) => (
-                    <li key={s.productId} className="flex flex-col gap-2 border-b border-border pb-4 last:border-0">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="flex items-center gap-2 text-title-md">
-                          {s.name} {s.promo && <Tag tone="green">Promo</Tag>}
-                        </span>
-                        <span className="text-title-md">
-                          {shoppingQuantity(s)}
-                        </span>
-                      </div>
-                      <NoteInput fecha={fecha} productId={s.productId} initial={notes[s.productId] ?? ""} />
-                    </li>
-                  ))}
-                </ul>
+                <ScrollList label="Productos por comprar">
+                  <ul className="flex flex-col gap-4">
+                    {shopping.map((s) => (
+                      <li key={s.productId} className="flex flex-col gap-2 border-b border-border pb-4 last:border-0">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="flex items-center gap-2 text-title-md">
+                            {s.name} {s.promo && <Tag tone="green">Promo</Tag>}
+                          </span>
+                          <span className="text-title-md">
+                            {shoppingQuantity(s)}
+                          </span>
+                        </div>
+                        <NoteInput fecha={fecha} productId={s.productId} initial={notes[s.productId] ?? ""} />
+                      </li>
+                    ))}
+                  </ul>
+                </ScrollList>
                 {totalGrams > 0 && (
                   <p className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
                     <span className="text-body-md">Peso total estimado</span>
@@ -180,31 +183,33 @@ async function RouteBoard({ searchParams }: { searchParams: Promise<SP> }) {
                       : `Recorrido: ${districtOrder.join(", ")}. Puedes cambiar cualquier parada; el orden queda guardado para el repartidor.`}
                   </p>
                 </Card>
-                {stops.map(({ order: o, position }) => {
-                  const due = balanceDueCents(o)
-                  return (
-                    <Card key={o.id} className="flex flex-col gap-3 p-4">
-                      <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-label-lg text-primary-foreground">{position}</span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-title-md">
-                            {o.districtName} · {o.code} {o.contactName}
-                          </p>
-                          <p className="text-body-sm text-muted-foreground">
-                            {o.addressLine}
-                            {o.addressReference ? ` · ${o.addressReference}` : ""} · Saldo {formatPEN(due)}
-                          </p>
-                          {o.promoSavingsCents > 0 && <Tag tone="green">Con promo (-{formatPEN(o.promoSavingsCents)})</Tag>}
+                <ScrollList label="Paradas de la ruta" className="flex flex-col gap-4">
+                  {stops.map(({ order: o, position }) => {
+                    const due = balanceDueCents(o)
+                    return (
+                      <Card key={o.id} className="flex shrink-0 flex-col gap-3 p-4">
+                        <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
+                          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-label-lg text-primary-foreground">{position}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-title-md">
+                              {o.districtName} · {o.code} {o.contactName}
+                            </p>
+                            <p className="text-body-sm text-muted-foreground">
+                              {o.addressLine}
+                              {o.addressReference ? ` · ${o.addressReference}` : ""} · Saldo {formatPEN(due)}
+                            </p>
+                            {o.promoSavingsCents > 0 && <Tag tone="green">Con promo (-{formatPEN(o.promoSavingsCents)})</Tag>}
+                          </div>
+                          <MoveButtons fecha={fecha} orderId={o.id} code={o.code} position={position} total={orders.length} />
                         </div>
-                        <MoveButtons fecha={fecha} orderId={o.id} code={o.code} position={position} total={orders.length} />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <OrderStatusPill status={o.status} />
-                        <StopActions code={o.code} phone={o.contactPhone} />
-                      </div>
-                    </Card>
-                  )
-                })}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <OrderStatusPill status={o.status} />
+                          <StopActions code={o.code} phone={o.contactPhone} />
+                        </div>
+                      </Card>
+                    )
+                  })}
+                </ScrollList>
               </div>
             </div>
           </>

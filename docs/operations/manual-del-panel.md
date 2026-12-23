@@ -45,7 +45,7 @@ Los pedidos aparecen cuando Operación los pasa a **En preparación**.
 - Para cambiarla, elige el número de posición de la parada o usa las flechas. El repartidor ve el mismo orden. **Ordenar automáticamente** descarta tus cambios.
 
 ## Checklist de armado
-Menú **Checklist de armado**: arriba, las cantidades (por armar, armados, productos por armar y pedidos con avisos). En cada pedido, marca los productos a medida que los pones; al completarlos se habilita **Marcar armado**. Los avisos en ámbar señalan datos por revisar y no impiden armar. El avance de un pedido a medio armar queda solo en ese equipo. **Volver a Por armar** lo deshace mientras no haya salido.
+Menú **Checklist de armado**: arriba, las cantidades (por armar, armados, productos por armar y pedidos con avisos). Los pedidos salen plegados y primero los que faltan; toca uno para abrirlo. Marca los productos a medida que los pones; al completarlos se habilita **Marcar armado**. Los avisos en ámbar señalan datos por revisar y no impiden armar. El avance de un pedido a medio armar queda solo en ese equipo. **Volver a Por armar** lo deshace mientras no haya salido.
 
 ## Resumen en vivo (Administración)
 Menú **Resumen**: pedidos programados, por salir, en ruta y completados de la entrega vigente, y el avance por distrito. Se actualiza solo cada 5 segundos. La sesión igual se cierra a los 10 minutos sin mover el mouse ni tocar la pantalla.

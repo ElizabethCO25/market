@@ -126,6 +126,12 @@
   transition-duration: 200ms;
 }
 
+/* Barra fina y redondeada, siempre visible donde el sistema lo permite, para listas con desplazamiento propio. */
+@utility scrollbar-soft {
+  scrollbar-width: thin;
+  scrollbar-color: var(--verde-suave) transparent;
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
