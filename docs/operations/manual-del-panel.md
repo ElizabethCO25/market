@@ -3,7 +3,7 @@
 Acceso: `https://<dominio>/panel/ingresar`. Operación ve Pedidos, Pedidos fijos, Productos, Ruta e Incidencias.
 Administración ve además Reclamos, Reportes, Usuarios, Configuración y Auditoría, y necesita su app autenticadora (Google Authenticator, 1Password, etc.).
 
-**Cierre por inactividad:** tras 30 minutos sin usar el panel, la sesión se cierra. Dos minutos antes aparece un aviso: elige **Seguir en el panel** para continuar o **Cerrar sesión ahora**. Si no eliges, se cierra y los cambios sin guardar se pierden.
+**Cierre por inactividad:** tras 10 minutos sin usar el panel, la sesión se cierra. Dos minutos antes aparece un aviso con sonido: elige **Continuar** para seguir o **Cerrar sesión ahora**. Si no eliges, se cierra y los cambios sin guardar se pierden.
 
 ## Ciclo semanal
 

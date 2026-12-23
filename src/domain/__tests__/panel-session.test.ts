@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  chimeSlot,
   formatCountdown,
   idleStatus,
   PANEL_IDLE_LIMIT_MS,
@@ -12,8 +13,8 @@ const T0 = Date.UTC(2026, 11, 23, 15, 0, 0)
 const warningAt = T0 + PANEL_IDLE_LIMIT_MS - PANEL_IDLE_WARNING_MS
 
 describe("cierre por inactividad del panel", () => {
-  it("cierra a los 30 minutos y avisa 2 minutos antes", () => {
-    expect(PANEL_IDLE_LIMIT_MS).toBe(30 * 60_000)
+  it("cierra a los 10 minutos y avisa 2 minutos antes", () => {
+    expect(PANEL_IDLE_LIMIT_MS).toBe(10 * 60_000)
     expect(PANEL_IDLE_WARNING_MS).toBe(2 * 60_000)
   })
 
@@ -31,6 +32,12 @@ describe("cierre por inactividad del panel", () => {
 
   it("trata una actividad en el futuro como recién ocurrida", () => {
     expect(idleStatus(T0 + 60_000, T0)).toEqual({ phase: "active", remainingMs: PANEL_IDLE_LIMIT_MS })
+  })
+
+  it("repite el sonido cada 30 segundos mientras dura el aviso", () => {
+    const slots = Array.from({ length: 120 }, (_, i) => chimeSlot(PANEL_IDLE_WARNING_MS - i * 1000))
+    expect([...new Set(slots)]).toEqual([4, 3, 2, 1])
+    expect(slots.indexOf(3)).toBe(30)
   })
 
   it("muestra la cuenta regresiva en minutos y segundos", () => {

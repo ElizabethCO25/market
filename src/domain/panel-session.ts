@@ -3,9 +3,11 @@
 const MINUTE = 60_000
 
 /** Tiempo sin actividad tras el cual se cierra la sesión del panel. */
-export const PANEL_IDLE_LIMIT_MS = 30 * MINUTE
+export const PANEL_IDLE_LIMIT_MS = 10 * MINUTE
 /** Anticipación con la que se avisa antes del cierre. */
 export const PANEL_IDLE_WARNING_MS = 2 * MINUTE
+/** Cada cuánto se repite el sonido mientras el aviso sigue abierto. */
+export const PANEL_CHIME_EVERY_MS = 30_000
 
 export type IdlePhase = "active" | "warning" | "expired"
 
@@ -16,6 +18,11 @@ export function idleStatus(lastActivityAt: number, now: number): { phase: IdlePh
   const remainingMs = Math.max(0, PANEL_IDLE_LIMIT_MS - idle)
   if (remainingMs === 0) return { phase: "expired", remainingMs }
   return { phase: remainingMs <= PANEL_IDLE_WARNING_MS ? "warning" : "active", remainingMs }
+}
+
+/** Turno del sonido según el tiempo restante: cambia cada 30 s (2:00, 1:30, 1:00 y 0:30). */
+export function chimeSlot(remainingMs: number): number {
+  return Math.ceil(remainingMs / PANEL_CHIME_EVERY_MS)
 }
 
 /** Cuenta regresiva "1:05". Redondea hacia arriba para no mostrar 0:00 antes del cierre. */

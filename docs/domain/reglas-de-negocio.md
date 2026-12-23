@@ -75,4 +75,4 @@ Cambiar un valor = actualizar la fila `store` (panel de administración en el bl
 
 Límite de uso del panel: 120 acciones por minuto por persona.
 
-Cierre por inactividad del panel: 30 minutos, con aviso 2 minutos antes (`src/domain/panel-session.ts`).
+Cierre por inactividad del panel: 10 minutos, con aviso y sonido 2 minutos antes (`src/domain/panel-session.ts`).

@@ -109,30 +109,44 @@ test("operación confirma el adelanto y pasa el pedido a preparación", async ({
 })
 
 test("el panel avisa antes de cerrar la sesión por inactividad y la cierra al vencer", async ({ page }) => {
+  // Cuenta las notas que realmente se programan: solo ocurre si el navegador permite audio.
+  await page.addInitScript(() => {
+    const create = AudioContext.prototype.createOscillator
+    AudioContext.prototype.createOscillator = function () {
+      document.documentElement.dataset.notes = String(Number(document.documentElement.dataset.notes ?? 0) + 1)
+      return create.call(this)
+    }
+  })
+  const notes = () => page.evaluate(() => Number(document.documentElement.dataset.notes ?? 0))
   await page.clock.install()
   await staffLogin(page, E2E_USERS.operador.email, E2E_USERS.operador.password)
   await page.waitForURL(/panel\/pedidos/, { timeout: 30_000 })
   await expect.poll(() => page.evaluate(() => localStorage.getItem("market-panel-activity"))).not.toBeNull()
   const warning = page.getByRole("alertdialog", { name: "Tu sesión está por finalizar" })
 
-  await page.clock.fastForward("27:00")
+  await page.clock.fastForward("07:00")
   await expect(warning).toBeHidden()
   await page.clock.fastForward("01:10")
   await expect(warning).toBeVisible()
+  await expect.poll(notes).toBe(4)
   // Mover el mouse no basta: hay que elegir.
   await page.mouse.move(200, 200)
   await page.mouse.move(300, 300)
   await page.clock.fastForward("00:05")
   await expect(warning).toBeVisible()
 
-  await warning.getByRole("button", { name: "Seguir en el panel" }).click()
+  // El sonido se repite cada 30 segundos.
+  await page.clock.fastForward("00:30")
+  await expect.poll(notes).toBe(8)
+
+  await warning.getByRole("button", { name: "Continuar" }).click()
   await expect(warning).toBeHidden()
-  await page.clock.fastForward("27:00")
+  await page.clock.fastForward("07:00")
   await expect(warning).toBeHidden()
   await page.reload()
   await expect(page.getByRole("heading", { name: "Pedidos", exact: true })).toBeVisible()
 
-  await page.clock.fastForward("31:00")
+  await page.clock.fastForward("11:00")
   await page.waitForURL(/panel\/ingresar\?motivo=inactividad/)
   await expect(page.getByText("Cerramos tu sesión por inactividad")).toBeVisible()
   await page.goto("/panel/pedidos")

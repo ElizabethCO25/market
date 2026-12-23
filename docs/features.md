@@ -34,7 +34,7 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 |---|---|
 | Tablero de pedidos por fecha de entrega, estado, distrito y búsqueda; detalle lateral | `/panel/pedidos` |
 | Confirmar adelanto, cambiar estado, cancelar con motivo, registrar saldo/devolución, total final, WhatsApp al cliente | `/panel/pedidos` |
-| Aviso y cierre de sesión por inactividad (30 min, aviso 2 min antes) | todo `/panel` |
+| Aviso y cierre de sesión por inactividad (10 min, aviso con sonido 2 min antes) | todo `/panel` |
 | Pedidos fijos: listado y pausa | `/panel/pedidos-fijos` |
 | Productos: edición rápida, ficha completa, promoción, foto, agotar/reactivar, alta de productos | `/panel/productos`, `/panel/productos/[id]`, `/panel/productos/nuevo` |
 | Carga masiva de precios con vista previa y reversión | `/panel/productos/importar` |

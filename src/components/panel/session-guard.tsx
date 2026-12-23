@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Cierre por inactividad del panel: avisa antes de cerrar la sesión y la cierra al vencer.
+ * Cierre por inactividad del panel: avisa con un diálogo y un sonido antes de cerrar la sesión y la cierra al vencer.
  * La última actividad se comparte entre pestañas por localStorage. Ver decisión 0013.
  */
 
@@ -17,10 +17,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { formatCountdown, idleStatus, parseActivity, sessionIdFromToken, type ActivityRecord } from "@/domain/panel-session"
+import { chimeSlot, formatCountdown, idleStatus, parseActivity, sessionIdFromToken, type ActivityRecord } from "@/domain/panel-session"
+import { playChime, unlockChime } from "@/lib/chime"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 
 const STORAGE_KEY = "market-panel-activity"
+const CHIME_KEY = "market-panel-chime"
 const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const
 /** Frecuencia máxima con la que la actividad se escribe en localStorage. */
 const WRITE_EVERY_MS = 5_000
@@ -41,6 +43,17 @@ function store(record: ActivityRecord) {
   }
 }
 
+/** Reserva el turno del sonido: con varias pestañas abiertas suena una sola. */
+function claimChime(turn: string): boolean {
+  try {
+    if (localStorage.getItem(CHIME_KEY) === turn) return false
+    localStorage.setItem(CHIME_KEY, turn)
+  } catch {
+    // Sin almacenamiento cada pestaña suena por su cuenta.
+  }
+  return true
+}
+
 /** Cierra la sesión solo en este navegador y vuelve al ingreso con una carga completa, sin datos del panel en memoria. */
 async function leave(reason?: "inactividad") {
   try {
@@ -59,6 +72,7 @@ export function PanelSessionGuard() {
 
   useEffect(() => {
     let cancelled = false
+    let lastTurn = ""
 
     /** Evalúa la fase con la actividad más reciente de cualquier pestaña. */
     const check = () => {
@@ -69,6 +83,11 @@ export function PanelSessionGuard() {
       if (phase === "expired") {
         leaving.current = true
         void leave("inactividad")
+      }
+      if (phase === "warning") {
+        const turn = `${activity.current.at}-${chimeSlot(remainingMs)}`
+        if (turn !== lastTurn && claimChime(turn)) void playChime()
+        lastTurn = turn
       }
       setRemaining(phase === "active" ? null : remainingMs)
       return phase
@@ -95,11 +114,16 @@ export function PanelSessionGuard() {
 
     const timer = setInterval(check, 1_000)
     document.addEventListener("visibilitychange", check)
+    // Un clic o una tecla habilitan el audio; sin esa interacción el aviso se muestra igual, sin sonido.
+    window.addEventListener("click", unlockChime, { capture: true })
+    window.addEventListener("keydown", unlockChime, { capture: true })
     for (const type of ACTIVITY_EVENTS) window.addEventListener(type, onActivity, { capture: true, passive: true })
     return () => {
       cancelled = true
       clearInterval(timer)
       document.removeEventListener("visibilitychange", check)
+      window.removeEventListener("click", unlockChime, { capture: true })
+      window.removeEventListener("keydown", unlockChime, { capture: true })
       for (const type of ACTIVITY_EVENTS) window.removeEventListener(type, onActivity, { capture: true })
     }
   }, [])
@@ -123,7 +147,7 @@ export function PanelSessionGuard() {
         <AlertDialogHeader>
           <AlertDialogTitle>Tu sesión está por finalizar</AlertDialogTitle>
           <AlertDialogDescription>
-            Por seguridad, cerraremos tu sesión por inactividad. Si tienes cambios sin guardar, elige seguir en el panel.
+            Por seguridad, cerraremos tu sesión por inactividad. Si tienes cambios sin guardar, elige Continuar.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <p role="timer" aria-label="Tiempo restante" className="text-center text-[40px] leading-none font-semibold text-primary tabular-nums">
@@ -143,7 +167,7 @@ export function PanelSessionGuard() {
           </Button>
           {/* Cancel recibe el foco al abrir: Enter mantiene la sesión. */}
           <AlertDialogCancel variant="default" disabled={busy} onClick={stay}>
-            Seguir en el panel
+            Continuar
           </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -7,7 +7,7 @@ Estado al 17/12/2026. ✓ = implementado y verificado en código · ☐ = pendie
 - ☐ Exigir los mismos requisitos en el Dashboard de Supabase (*Password requirements*, ver `supabase.md`).
 - ✓ Roles en `perfiles.rol`, leídos siempre en el servidor; el navegador nunca decide permisos.
 - ✓ Panel con ingreso separado y MFA TOTP obligatorio para ADMINISTRADORA (`aal2`).
-- ✓ El panel cierra la sesión tras 30 min sin actividad, con aviso previo (control del navegador, decisión 0013).
+- ✓ El panel cierra la sesión tras 10 min sin actividad, con aviso previo (control del navegador, decisión 0013).
 - ✓ Cada acción del panel revalida sesión, rol, nivel MFA y límite de uso (`adminRun`).
 - ✓ No se puede quitar a la última administradora ni auto-revocarse.
 - ☐ Activar TOTP en el Supabase remoto (*Authentication → Multi-Factor*).
