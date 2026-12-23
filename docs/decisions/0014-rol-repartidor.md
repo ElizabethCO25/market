@@ -21,7 +21,7 @@
 - **Sesión:** vence a las **3 horas** desde el ingreso, aunque se use, con aviso y sonido 2 minutos antes. "Continuar" la renueva por otras 3 horas, para no cortar una entrega en curso. Usa el mismo control del navegador que la decisión 0013, con las mismas limitaciones.
 - **Justificación:** es el mínimo dato personal necesario para repartir (Ley 29733) y reutiliza el ingreso, la auditoría y los permisos existentes. Cobrar y entregar es una sola operación para que no quede una entrega sin su cobro ni un cobro doble.
 - **Impacto:**
-  - Migración `20261223180000_rol_repartidor`: agrega un valor al enum `Role`. Es aditiva, pero PostgreSQL no permite quitar un valor de un enum sin recrearlo. **Debe aplicarse antes de publicar este código:** sin ella no se puede asignar el rol.
+  - Migración `20261223180000_rol_repartidor`: agrega un valor al enum `Role`. Es aditiva, pero PostgreSQL no permite quitar un valor de un enum sin recrearlo. Aplicada en Supabase el 23/12/2026 con aprobación de Elizabeth.
   - La fecha de reparto es hoy si es día de entrega; si no, el siguiente. No usa la "próxima entrega" del resto del panel, que tras el cierre del viernes ya apunta a la semana siguiente.
   - Todas las personas con este rol ven todas las paradas: no hay asignación de pedidos por repartidor.
   - MFA opcional, como en Operación.
