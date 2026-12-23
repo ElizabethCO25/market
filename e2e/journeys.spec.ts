@@ -74,21 +74,19 @@ test("cliente registra su pedido y puede escribir por WhatsApp", async ({ page }
 
 test("el registro marca en vivo los requisitos de la contraseña", async ({ page }) => {
   await page.goto("/registro")
-  const met = page.locator("#password-rules li[data-met=true]")
-  const rule = (name: string) => page.locator("#password-rules li", { hasText: name })
-  await expect(page.locator("#password-rules li")).toHaveCount(4)
+  const rules = page.locator("#password-rules")
+  await expect(rules).toHaveText("8 caracteres, mayúscula, minúscula y número")
   await expect(async () => {
     await page.fill("#password", "mercado")
-    await expect(met).toHaveCount(1, { timeout: 1_000 })
+    await expect(rules).toHaveText("Te falta: 8 caracteres · mayúscula · número", { timeout: 1_000 })
   }).toPass({ timeout: 20_000 })
-  await expect(rule("Una minúscula")).toHaveAttribute("data-met", "true")
   await page.fill("#password", "Mercado")
-  await expect(rule("Una mayúscula")).toHaveAttribute("data-met", "true")
+  await expect(rules).toHaveText("Te falta: 8 caracteres · número")
   await page.locator("button[type=submit]").click()
-  await expect(page.locator("#password-error")).toBeVisible()
+  await expect(page.locator("#password")).toHaveAttribute("aria-invalid", "true")
   await page.fill("#password", "Mercado1")
-  await expect(met).toHaveCount(4)
-  await expect(page.locator("#password-error")).toHaveCount(0)
+  await expect(rules).toHaveText("Contraseña segura")
+  await expect(page.locator("#password")).not.toHaveAttribute("aria-invalid", "true")
 })
 
 test("operación confirma el adelanto y pasa el pedido a preparación", async ({ page }) => {

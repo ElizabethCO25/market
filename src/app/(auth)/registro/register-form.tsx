@@ -147,10 +147,10 @@ export function RegisterForm() {
         <Field id="email" label="Correo electrónico" srOnlyLabel>
           <Input {...describedBy("email")} type="email" autoComplete="email" inputMode="email" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field id="password" label="Contraseña" error={errors.password} srOnlyLabel>
+        <Field id="password" label="Contraseña" srOnlyLabel>
           <PasswordInput
             {...describedBy("password", errors.password)}
-            aria-describedby={errors.password ? "password-error password-rules" : "password-rules"}
+            aria-describedby="password-rules"
             autoComplete="new-password"
             placeholder="Contraseña"
             value={password}
