@@ -3,10 +3,11 @@ import { expect, test, type Page } from "@playwright/test"
 import { E2E_USERS, totp } from "./fixtures"
 
 /**
- * Los 3 recorridos prioritarios, en serie porque comparten el pedido creado en el primero:
+ * Los recorridos prioritarios, en serie porque comparten el pedido creado en el primero:
  *  1. Cliente: catálogo → carrito → entrega → resumen → pedido registrado → WhatsApp.
  *  2. Operación: confirma el adelanto del pedido y lo pasa a "En preparación".
  *  3. Administración (con MFA): cambia un precio y la tienda lo muestra al instante.
+ *  4. Registro: los requisitos de la contraseña se marcan en vivo (no crea cuentas).
  */
 test.describe.configure({ mode: "serial" })
 
@@ -71,6 +72,25 @@ test("cliente registra su pedido y puede escribir por WhatsApp", async ({ page }
   await expect(wa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/\\d+\\?text=.*${orderCode}`))
 })
 
+test("el registro marca en vivo los requisitos de la contraseña", async ({ page }) => {
+  await page.goto("/registro")
+  const met = page.locator("#password-rules li[data-met=true]")
+  const rule = (name: string) => page.locator("#password-rules li", { hasText: name })
+  await expect(page.locator("#password-rules li")).toHaveCount(4)
+  await expect(async () => {
+    await page.fill("#password", "mercado")
+    await expect(met).toHaveCount(1, { timeout: 1_000 })
+  }).toPass({ timeout: 20_000 })
+  await expect(rule("Una minúscula")).toHaveAttribute("data-met", "true")
+  await page.fill("#password", "Mercado")
+  await expect(rule("Una mayúscula")).toHaveAttribute("data-met", "true")
+  await page.locator("button[type=submit]").click()
+  await expect(page.locator("#password-error")).toBeVisible()
+  await page.fill("#password", "Mercado1")
+  await expect(met).toHaveCount(4)
+  await expect(page.locator("#password-error")).toHaveCount(0)
+})
+
 test("operación confirma el adelanto y pasa el pedido a preparación", async ({ page }) => {
   test.skip(!orderCode, "Necesita el pedido del recorrido de cliente")
   await staffLogin(page, E2E_USERS.operador.email, E2E_USERS.operador.password)
@@ -82,6 +102,11 @@ test("operación confirma el adelanto y pasa el pedido a preparación", async ({
   await expect(page.getByRole("button", { name: "Pasar a En preparación" })).toBeVisible()
   await page.getByRole("button", { name: "Pasar a En preparación" }).click()
   await expect(page.getByText("En preparación").first()).toBeVisible()
+
+  // Usuarios es solo de Administración: no figura en el menú y la ruta directa devuelve a Pedidos.
+  await expect(page.getByRole("link", { name: "Usuarios", exact: true })).toHaveCount(0)
+  await page.goto("/panel/usuarios")
+  await page.waitForURL(/panel\/pedidos/)
 })
 
 test("administración cambia un precio con MFA y la tienda lo refleja", async ({ page }) => {
@@ -107,4 +132,9 @@ test("administración cambia un precio con MFA y la tienda lo refleja", async ({
 
   await page.goto("/")
   await expect(page.getByText(`S/ ${input}`).first()).toBeVisible()
+
+  await page.goto("/panel/pedidos")
+  await page.getByRole("link", { name: "Usuarios", exact: true }).click()
+  await page.waitForURL(/panel\/usuarios/)
+  await expect(page.getByText(E2E_USERS.operador.email)).toBeVisible()
 })

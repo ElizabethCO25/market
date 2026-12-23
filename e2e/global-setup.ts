@@ -44,6 +44,10 @@ export default async function globalSetup() {
         })
         if (error) throw error
         id = data.user.id
+      } else {
+        // Cuenta de una corrida anterior: alinea la contraseña con la de fixtures.
+        const { error } = await supabase.auth.admin.updateUserById(id, { password: u.password })
+        if (error) throw error
       }
       await db.query(
         `INSERT INTO perfiles (id, email, nombre_completo, telefono, rol, activo, consentimiento_datos_en, actualizado_en)

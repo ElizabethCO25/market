@@ -13,6 +13,7 @@ import {
   Repeat,
   TriangleAlert,
   Truck,
+  Users,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -30,6 +31,7 @@ const NAV: { href: string; label: string; icon: typeof Package; admin?: boolean 
   { href: "/panel/incidencias", label: "Incidencias", icon: TriangleAlert },
   { href: "/panel/reclamos", label: "Reclamos", icon: BookOpenText, admin: true },
   { href: "/panel/reportes", label: "Reportes", icon: ChartColumn, admin: true },
+  { href: "/panel/usuarios", label: "Usuarios", icon: Users, admin: true },
   { href: "/panel/configuracion", label: "Configuración", icon: Cog, admin: true },
   { href: "/panel/auditoria", label: "Auditoría", icon: History, admin: true },
 ]

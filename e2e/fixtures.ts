@@ -2,9 +2,9 @@ import crypto from "node:crypto"
 
 /** Usuarios de prueba creados por global-setup (solo entornos locales o de CI). */
 export const E2E_USERS = {
-  cliente: { email: "e2e-cliente@market.test", password: "e2e-clave-1234", role: "CLIENTE" },
-  operador: { email: "e2e-operador@market.test", password: "e2e-clave-1234", role: "OPERADOR" },
-  admin: { email: "e2e-admin@market.test", password: "e2e-clave-1234", role: "ADMINISTRADORA" },
+  cliente: { email: "e2e-cliente@market.test", password: "E2e-clave-1234", role: "CLIENTE" },
+  operador: { email: "e2e-operador@market.test", password: "E2e-clave-1234", role: "OPERADOR" },
+  admin: { email: "e2e-admin@market.test", password: "E2e-clave-1234", role: "ADMINISTRADORA" },
 } as const
 
 /** Código TOTP (RFC 6238, SHA-1, 6 dígitos, 30 s) a partir del secreto base32 que muestra el panel. */

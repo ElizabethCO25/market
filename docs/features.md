@@ -48,7 +48,8 @@ Todo lo de Operación, más:
 |---|---|
 | Libro de reclamaciones: plazos, respuesta por correo, estados | `/panel/reclamos` |
 | Reportes de la semana y exportación CSV de pedidos | `/panel/reportes`, `/panel/exportar` |
-| Configuración de reglas (mínimo, delivery, cierre, entrega, horario de atención) y personal | `/panel/configuracion` |
+| Configuración de reglas (mínimo, delivery, cierre, entrega, horario de atención) y foto de acceso | `/panel/configuracion` |
+| Usuarios del panel: dar o quitar acceso y rol | `/panel/usuarios` |
 | Generar pedidos fijos a mano | `/panel/pedidos-fijos` |
 | Auditoría con filtros | `/panel/auditoria` |
 
