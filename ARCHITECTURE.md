@@ -53,7 +53,8 @@ El cliente solo previsualiza con las mismas funciones de `src/domain`.
   `documentos_legales`, `comunicados`, `contadores_pedido`.
 - `lineas_de_pedido` guarda el snapshot del producto y precio al crear el pedido.
 - `pedidos.clave_idempotencia` es única (pedidos del cliente y `fijo:{id}:{fecha}` para los generados).
-- `pedidos.orden_ruta` y `armado_en` sostienen la ruta del domingo.
+- `pedidos.orden_ruta` y `armado_en` sostienen la ruta del domingo. `orden_ruta` vacío = orden automático (`src/domain/route-plan.ts`, decisión 0016); Ruta y Repartos ordenan con `sortRoute` (`src/server/admin/route.ts`).
+- El resumen en vivo (`/panel/resumen`) consulta `/panel/resumen/datos` cada 5 s y solo recibe cantidades (decisión 0017).
 - `contadores_pedido` asigna el correlativo diario del código `P+YYMMDD-XXX` de forma atómica.
 - `saldos` es un libro mayor (referidos, incidencias, uso en pedidos, devoluciones); el saldo es la suma.
 - `eventos_pedido` es la línea de tiempo visible al cliente; `auditoria` es el registro interno con antes/después.

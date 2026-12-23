@@ -14,8 +14,8 @@ export interface OrderFilters {
   q?: string
 }
 
-/** Fechas de entrega recientes (para el selector) y la fecha elegida por defecto. */
-export async function deliveryDates(selected?: string) {
+/** Fechas de entrega recientes (para el selector) y la elegida. Por omisión, `fallback` o la próxima entrega para pedidos nuevos. */
+export async function deliveryDates(selected?: string, fallback?: string) {
   const settings = await loadStoreSettings()
   const upcoming = limaDateKey(nextDeliveryDate(new Date(), settings))
   const rows = await getDb().order.findMany({
@@ -24,8 +24,8 @@ export async function deliveryDates(selected?: string) {
     orderBy: { deliveryDate: "desc" },
     take: 12,
   })
-  const keys = Array.from(new Set([upcoming, ...rows.map((r) => dbDateKey(r.deliveryDate))])).sort().reverse()
-  const current = selected && /^\d{4}-\d{2}-\d{2}$/.test(selected) ? selected : upcoming
+  const keys = Array.from(new Set([upcoming, ...(fallback ? [fallback] : []), ...rows.map((r) => dbDateKey(r.deliveryDate))])).sort().reverse()
+  const current = selected && /^\d{4}-\d{2}-\d{2}$/.test(selected) ? selected : (fallback ?? upcoming)
   return { keys, current, upcoming, settings }
 }
 

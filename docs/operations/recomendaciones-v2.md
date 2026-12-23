@@ -7,7 +7,7 @@
 | Pagos en línea (tarjeta, Yape/Plin integrados) | Fuera del alcance acordado; comisiones y trámite con pasarela | Adelanto coordinado por WhatsApp y registrado en el panel |
 | Tarjetas almacenadas | Requiere PCI y pasarela | — |
 | WhatsApp Business API (mensajes automáticos) | Costo por conversación y aprobación de Meta | Enlaces `wa.me` con mensaje prearmado |
-| Ruteo automático con mapas | Fuera del alcance; 6 distritos se ordenan bien a mano | Orden manual de paradas con flechas |
+| Ruteo con mapas y ubicación exacta | Costo por uso y envío de direcciones de clientes a un tercero | Orden automático por distrito, calle y número, con ajuste manual (decisión 0016) |
 | Foto de entrega / firma del cliente | No pedido en el alcance; agrega almacenamiento de imágenes personales | Estado "Entregado" + auditoría |
 | Facturación electrónica SUNAT | Requiere OSE/PSE y RUC definitivo | Boleta manual fuera del sistema |
 | App nativa | La PWA instalable cubre el caso | PWA |

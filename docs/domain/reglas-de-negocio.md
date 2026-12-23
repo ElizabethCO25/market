@@ -68,7 +68,11 @@ Cambiar un valor = actualizar la fila `store` (panel de administración en el bl
 | Total final tras pesar | Operación | Ajusta el total real; el saldo pendiente se recalcula. |
 | Precios y productos | Operación | Cada cambio guarda historial (`precios_diarios`), auditoría e invalida la caché del catálogo. Pedidos ya registrados no cambian. |
 | Carga masiva de precios | Operación | CSV validado antes de aplicar; todo o nada; máx. 500 filas; variaciones > 50 % se advierten. Reversión sin pisar cambios posteriores. |
-| Lista de compra y ruta | Operación | Solo pedidos con adelanto confirmado o posteriores para la fecha elegida. Orden de paradas > 0. |
+| Lista de compra y ruta | Operación | Solo pedidos con adelanto confirmado o posteriores para la fecha elegida (por omisión, la fecha de reparto vigente). |
+| Exportar o enviar la lista de compra | Operación | Siempre la lista completa, aunque haya filtros. La exportación a Excel queda auditada. No incluye datos de clientes. |
+| Orden de la ruta | Operación | Automático: distritos por el recorrido más corto desde Jesús María y, dentro de cada uno, por calle y número; fuera de zona al final. El orden manual manda y los pedidos nuevos se suman junto a su distrito. Ver decisión 0016. |
+| Marcar armado | Operación | Exige verificar todos los productos. Solo en `ADELANTO_CONFIRMADO` o `EN_PREPARACION`; lo que ya salió cuenta como armado. Los avisos de datos no bloquean. Ver decisión 0018. |
+| Ver resumen en vivo | Administración | Fecha de reparto vigente. Programado = adelanto confirmado o posterior; completado = `ENTREGADO`. Ver decisión 0017. |
 | Pausar pedido fijo | Operación | — |
 | Generar pedidos fijos | Administración (y cron) | Idempotente por pedido fijo y fecha; omite pausados, semana saltada, sin celular y bajo mínimo; excluye agotados. |
 | Resolver incidencia | Operación | Crédito (crea saldo a favor), reembolso (pendiente de transferencia), reposición, rechazo o revisión. |

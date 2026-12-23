@@ -11,11 +11,18 @@ import { E2E_USERS, totp } from "./fixtures"
  *  3. Administración (con MFA): cambia un precio y la tienda lo muestra al instante.
  *  4. Panel: avisa antes de cerrar la sesión por inactividad, permite seguir y la cierra al vencer.
  *  5. Reparto: la administradora da el rol Repartidor, que solo ve los repartos, cobra y entrega; su sesión dura 3 horas.
- *  6. Registro: los requisitos de la contraseña se marcan en vivo (no crea cuentas).
+ *  6. Ruta: orden automático y manual, lista de compra por WhatsApp y Excel, y resumen en vivo de Administración.
+ *  7. Registro: los requisitos de la contraseña se marcan en vivo (no crea cuentas).
  */
 test.describe.configure({ mode: "serial" })
 
 let orderCode = ""
+
+async function connectDb() {
+  const db = new Client({ connectionString: (process.env.DIRECT_URL || process.env.DATABASE_URL || "").replace(/^"|"$/g, "") })
+  await db.connect()
+  return db
+}
 
 async function staffLogin(page: Page, email: string, password: string) {
   await page.goto("/panel/ingresar")
@@ -105,6 +112,69 @@ test("operación confirma el adelanto y pasa el pedido a preparación", async ({
   await page.getByRole("button", { name: "Pasar a En preparación" }).click()
   await expect(page.getByText("En preparación").first()).toBeVisible()
 
+  // Ruta: la fecha del pedido puede ser la vigente o, tras el cierre del viernes, la siguiente.
+  const db = await connectDb()
+  const { rows } = await db.query("SELECT to_char(fecha_entrega, 'YYYY-MM-DD') AS fecha FROM pedidos WHERE codigo = $1", [orderCode])
+  // Una segunda parada en Jesús María, registrada después: el orden automático la pone primero.
+  const nearCode = orderCode.replace(/\d{3}$/, "999")
+  await db.query("DELETE FROM pedidos WHERE codigo = $1", [nearCode])
+  await db.query(
+    `INSERT INTO pedidos (id, codigo, perfil_id, estado, clave_idempotencia, fecha_entrega, ventana_entrega, distrito, distrito_nombre, en_zona, direccion,
+       contacto_nombre, contacto_telefono, subtotal_centimos, delivery_centimos, total_centimos, adelanto_centimos, saldo_centimos, terminos_aceptados_en, actualizado_en)
+     SELECT gen_random_uuid(), $2, perfil_id, 'ADELANTO_CONFIRMADO', gen_random_uuid()::text, fecha_entrega, ventana_entrega, 'jesus-maria', 'Jesús María', true, 'Av. Brasil 100',
+       'Vecina E2E', contacto_telefono, subtotal_centimos, delivery_centimos, total_centimos, adelanto_centimos, saldo_centimos, terminos_aceptados_en, now()
+     FROM pedidos WHERE codigo = $1`,
+    [orderCode, nearCode],
+  )
+  const fecha = rows[0].fecha as string
+  // Armado: el botón se habilita solo con todos los productos verificados y el avance sobrevive a una recarga.
+  await page.goto(`/panel/armado?fecha=${fecha}&q=${orderCode}`)
+  const packing = page.locator("#contenido").getByRole("listitem").filter({ hasText: orderCode })
+  const markPacked = packing.getByRole("button", { name: "Marcar armado" })
+  await expect(markPacked).toBeDisabled()
+  const boxes = packing.getByRole("checkbox")
+  const total = await boxes.count()
+  await expect(async () => {
+    if (!(await boxes.first().isChecked())) await boxes.first().click()
+    await expect(packing.getByText(`1 de ${total} verificados`)).toBeVisible({ timeout: 1_000 })
+  }).toPass({ timeout: 20_000 })
+  await page.reload()
+  await expect(packing.getByText(`1 de ${total} verificados`)).toBeVisible()
+  await expect(markPacked).toBeDisabled()
+  for (let i = 1; i < total; i++) await boxes.nth(i).click()
+  await markPacked.click()
+  await expect(packing.getByText("Armado", { exact: true })).toBeVisible()
+
+  await page.goto(`/panel/ruta?fecha=${fecha}`)
+  const position = (code: string) => page.getByLabel(`Posición de ${code}`)
+  const before = async (first: string, second: string) => Number(await position(first).inputValue()) < Number(await position(second).inputValue())
+  await expect(page.getByText("Orden automático", { exact: true })).toBeVisible()
+  await expect.poll(() => before(nearCode, orderCode)).toBe(true)
+  await expect(async () => {
+    await position(orderCode).selectOption("1")
+    await expect(page.getByRole("button", { name: "Ordenar automáticamente" })).toBeVisible({ timeout: 3_000 })
+  }).toPass({ timeout: 20_000 })
+  await expect(position(orderCode)).toHaveValue("1")
+  await page.getByRole("button", { name: "Ordenar automáticamente" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Ordenar automáticamente" }).click()
+  await expect(page.getByText("Orden automático", { exact: true })).toBeVisible()
+  await expect.poll(() => before(nearCode, orderCode)).toBe(true)
+
+  // La lista de compra sale por WhatsApp con casillas y se descarga en Excel.
+  const share = await page.getByRole("link", { name: "Enviar por WhatsApp" }).getAttribute("href")
+  const message = new URL(share!).searchParams.get("text")!
+  expect(share).toMatch(/^https:\/\/wa\.me\/\?text=/)
+  expect(message).toMatch(/^☐ .+: \*.+\*$/m)
+  const xlsx = await page.request.get(`/panel/exportar/compra?fecha=${fecha}`)
+  expect(xlsx.status()).toBe(200)
+  expect(xlsx.headers()["content-type"]).toContain("spreadsheetml")
+  expect((await xlsx.body()).subarray(0, 2).toString()).toBe("PK")
+  await db.query("DELETE FROM pedidos WHERE codigo = $1", [nearCode])
+  await db.end()
+
+  // El resumen en vivo es solo de Administración.
+  expect((await page.request.get("/panel/resumen/datos")).status()).toBe(401)
+
   // Usuarios es solo de Administración: no figura en el menú y la ruta directa devuelve a Pedidos.
   await expect(page.getByRole("link", { name: "Usuarios", exact: true })).toHaveCount(0)
   await page.goto("/panel/usuarios")
@@ -185,6 +255,26 @@ test("administración cambia un precio con MFA y la tienda lo refleja", async ({
   await page.waitForURL(/panel\/usuarios/)
   await expect(page.getByText(E2E_USERS.operador.email)).toBeVisible()
 
+  // El resumen refleja una entrega completada sin recargar la página.
+  const db = await connectDb()
+  const { rows } = await db.query(
+    `SELECT id, estado, to_char(fecha_entrega, 'YYYY-MM-DD') AS fecha FROM pedidos WHERE codigo = $1`,
+    [orderCode],
+  )
+  await db.query(
+    `UPDATE pedidos SET fecha_entrega = d.hoy + ((7 - extract(dow FROM d.hoy)::int) % 7)
+     FROM (SELECT (now() AT TIME ZONE 'America/Lima')::date AS hoy) d WHERE codigo = $1`,
+    [orderCode],
+  )
+  await page.goto("/panel/resumen")
+  const completed = page.locator("section", { hasText: "Completados" }).locator("p").nth(1)
+  const initial = Number(await completed.textContent())
+  await db.query("UPDATE pedidos SET estado = 'ENTREGADO' WHERE id = $1", [rows[0].id])
+  await expect(completed).toHaveText(String(initial + 1))
+  await db.query("UPDATE pedidos SET estado = $2::\"OrderStatus\", fecha_entrega = $3::date WHERE id = $1", [rows[0].id, rows[0].estado, rows[0].fecha])
+  await db.end()
+  await page.goto("/panel/usuarios")
+
   // Da acceso como Repartidor a una cuenta que era solo cliente.
   await page.fill("#st-email", E2E_USERS.repartidor.email)
   await page.selectOption("#st-role", "REPARTIDOR")
@@ -195,8 +285,7 @@ test("administración cambia un precio con MFA y la tienda lo refleja", async ({
 test("reparto solo ve los repartos, cobra el saldo y entrega", async ({ page }) => {
   test.skip(!orderCode, "Necesita el pedido preparado por operación")
   // Tras el cierre del viernes el pedido queda para la semana siguiente: se mueve al reparto vigente.
-  const db = new Client({ connectionString: (process.env.DIRECT_URL || process.env.DATABASE_URL || "").replace(/^"|"$/g, "") })
-  await db.connect()
+  const db = await connectDb()
   await db.query(
     `UPDATE pedidos SET fecha_entrega = d.hoy + ((7 - extract(dow FROM d.hoy)::int) % 7)
      FROM (SELECT (now() AT TIME ZONE 'America/Lima')::date AS hoy) d WHERE codigo = $1`,
@@ -206,11 +295,13 @@ test("reparto solo ve los repartos, cobra el saldo y entrega", async ({ page }) 
   await staffLogin(page, E2E_USERS.repartidor.email, E2E_USERS.repartidor.password)
   await page.waitForURL(/panel\/repartos/, { timeout: 30_000 })
   await expect(page.locator("#panel-nav nav").getByRole("link")).toHaveText(["Repartos"])
-  for (const path of ["pedidos", "productos", "ruta", "incidencias", "pedidos-fijos", "usuarios", "configuracion", "reportes"]) {
+  for (const path of ["pedidos", "productos", "ruta", "armado", "incidencias", "pedidos-fijos", "usuarios", "configuracion", "reportes", "resumen"]) {
     await page.goto(`/panel/${path}`)
     await page.waitForURL(/panel\/repartos/)
   }
-  expect((await page.request.get("/panel/exportar?fecha=2026-12-27")).status()).toBe(401)
+  for (const path of ["exportar?fecha=2026-12-27", "exportar/compra?fecha=2026-12-27", "resumen/datos"]) {
+    expect((await page.request.get(`/panel/${path}`)).status()).toBe(401)
+  }
 
   const stop = page.locator("#contenido").getByRole("listitem").filter({ hasText: orderCode })
   await expect(stop).toContainText("Av. Benavides 1240")
