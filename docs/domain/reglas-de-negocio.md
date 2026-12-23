@@ -45,7 +45,7 @@ Cambiar un valor = actualizar la fila `store` (panel de administración en el bl
 
 | Capa | Medida |
 |---|---|
-| Autenticación | Supabase Auth: correo + contraseña (mín. 8, verificación de correo) y Google. Recuperación con código de 6 dígitos. Sesión en cookies `httpOnly` refrescadas por `src/proxy.ts`. |
+| Autenticación | Supabase Auth: correo + contraseña (8 caracteres o más, con mayúscula, minúscula y número; verificación de correo) y Google. Recuperación con código de 6 dígitos. Sesión en cookies `httpOnly` refrescadas por `src/proxy.ts`. |
 | Autorización | Cada acción del servidor valida la sesión con `auth.getUser()` y filtra por `perfil_id` del usuario. Nunca se confía en ids enviados por el navegador. |
 | Validación | `zod` en cliente y servidor (`src/features/schemas.ts`); el servidor siempre revalida. |
 | Base de datos | **RLS activo en todas las tablas**. Sin políticas = nadie accede vía API pública. Lectura pública solo de catálogo, comunicados y textos legales; cada cliente solo puede leer sus propios datos. Las escrituras pasan exclusivamente por el servidor. |
