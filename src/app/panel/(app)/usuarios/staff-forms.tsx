@@ -7,6 +7,7 @@ import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import { ROLE_LABEL, ROLE_SUMMARY, STAFF_ROLES, type StaffRole } from "@/domain/staff-role"
 import { grantStaffAction, revokeStaffAction } from "@/server/actions/admin-ops"
 
@@ -34,13 +35,7 @@ export function AddStaffForm() {
           <input id="st-email" type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
         </MiniField>
         <MiniField label="Rol" id="st-role">
-          <select id="st-role" aria-describedby="st-role-help" className={inputClass} value={role} onChange={(e) => setRole(e.target.value as StaffRole)}>
-            {STAFF_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {ROLE_LABEL[r]}
-              </option>
-            ))}
-          </select>
+          <Select id="st-role" aria-describedby="st-role-help" value={role} onValueChange={setRole} options={STAFF_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))} />
         </MiniField>
       </div>
       <p id="st-role-help" className="text-body-sm text-muted-foreground">
