@@ -13,14 +13,14 @@ import {
   Repeat,
   TriangleAlert,
   Truck,
+  Users,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import type { StaffRole } from "@/domain/staff-role"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { usePanelShell } from "./panel-shell"
-
-type Role = "OPERADOR" | "ADMINISTRADORA"
 
 const NAV: { href: string; label: string; icon: typeof Package; admin?: boolean }[] = [
   { href: "/panel/pedidos", label: "Pedidos", icon: ReceiptText },
@@ -30,15 +30,19 @@ const NAV: { href: string; label: string; icon: typeof Package; admin?: boolean 
   { href: "/panel/incidencias", label: "Incidencias", icon: TriangleAlert },
   { href: "/panel/reclamos", label: "Reclamos", icon: BookOpenText, admin: true },
   { href: "/panel/reportes", label: "Reportes", icon: ChartColumn, admin: true },
+  { href: "/panel/usuarios", label: "Usuarios", icon: Users, admin: true },
   { href: "/panel/configuracion", label: "Configuración", icon: Cog, admin: true },
   { href: "/panel/auditoria", label: "Auditoría", icon: History, admin: true },
 ]
 
-export function PanelNav({ name, role, roleLabel }: { name: string; role: Role; roleLabel: string }) {
+/** Quien reparte solo ve su lista. */
+const DELIVERY_NAV: typeof NAV = [{ href: "/panel/repartos", label: "Repartos", icon: Truck }]
+
+export function PanelNav({ name, role, roleLabel }: { name: string; role: StaffRole; roleLabel: string }) {
   const pathname = usePathname()
   const router = useRouter()
   const { close } = usePanelShell()
-  const items = NAV.filter((i) => !i.admin || role === "ADMINISTRADORA")
+  const items = role === "REPARTIDOR" ? DELIVERY_NAV : NAV.filter((i) => !i.admin || role === "ADMINISTRADORA")
   return (
     <>
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">

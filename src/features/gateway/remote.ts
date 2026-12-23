@@ -43,7 +43,7 @@ function authMessage(error: AuthError): string {
     case "email_exists":
       return "Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña."
     case "weak_password":
-      return "Usa una contraseña más segura (mínimo 8 caracteres)."
+      return "Usa una contraseña más segura: 8 caracteres o más, con mayúscula, minúscula y número."
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return "Hiciste varios intentos seguidos. Espera un momento y vuelve a intentarlo."

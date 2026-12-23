@@ -100,7 +100,7 @@ async function AuditBoard({ searchParams }: { searchParams: Promise<SP> }) {
   if (days > 0) where.createdAt = { gte: daysAgo(days) }
   const [logs, staff] = await Promise.all([
     db.auditLog.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 }),
-    db.profile.findMany({ where: { role: { in: ["OPERADOR", "ADMINISTRADORA"] } }, select: { id: true, fullName: true, email: true } }),
+    db.profile.findMany({ where: { role: { not: "CLIENTE" } }, select: { id: true, fullName: true, email: true } }),
   ])
   const actorIds = Array.from(new Set(logs.map((l) => l.actorId).filter(Boolean))) as string[]
   const actors = new Map(

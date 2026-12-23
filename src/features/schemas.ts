@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { PASSWORD_MAX_LENGTH, PASSWORD_RULES } from "@/domain/password"
 
 /** Validaciones compartidas por formularios (cliente) y acciones (servidor). El servidor siempre revalida. */
 
@@ -6,11 +7,13 @@ const trimmed = (max: number) => z.string().trim().max(max)
 
 /** Correo normalizado (minúsculas, sin espacios). */
 export const emailSchema = z.string().trim().toLowerCase().email("Ingresa un correo válido.").max(254)
-/** Contraseña: entre 8 y 72 caracteres (límite de bcrypt). */
+/** Contraseña nueva: cumple `PASSWORD_RULES` (los mismos requisitos que muestra el formulario) y el máximo de bcrypt. */
 export const passwordSchema = z
   .string()
-  .min(8, "La contraseña debe tener al menos 8 caracteres.")
-  .max(72, "La contraseña es demasiado larga.")
+  .max(PASSWORD_MAX_LENGTH, "La contraseña es demasiado larga.")
+  .superRefine((value, ctx) => {
+    for (const rule of PASSWORD_RULES) if (!rule.test(value)) ctx.addIssue({ code: "custom", message: rule.message })
+  })
 
 /** Celular peruano: 9 dígitos que empiezan con 9 (se aceptan espacios y prefijo +51). */
 export const phoneSchema = z

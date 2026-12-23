@@ -23,7 +23,7 @@
 3. **WhatsApp Business API** para confirmar pedido, recordar el adelanto y avisar "En camino".
 4. **Límite de uso con Redis (Upstash)** y Vercel Firewall.
 5. **Notas de crédito y comprobantes electrónicos** cuando la empresa tenga OSE.
-6. **Pantalla de reparto móvil** con mapa y foto de entrega.
+6. **Mapa, foto de entrega y asignación de pedidos por repartidor** en la pantalla de repartos (la lista móvil ya existe, decisión 0014).
 7. **Inventario y mermas** a partir de la lista de compra (compras vs. vendido).
 8. **Segmentación y cupones** (reactivar clientes, promociones por distrito).
 9. **Paginación y búsqueda de texto completo** en el panel.

@@ -7,7 +7,7 @@ propias variables. Región de funciones: `gru1` (São Paulo), junto a la base de
 
 1. **Supabase (Dashboard del proyecto `market`)**
    1. *Authentication → URL Configuration*: Site URL = dominio final; Redirect URLs = `https://<dominio>/auth/callback`, `https://*-<equipo>.vercel.app/auth/callback` (previews) y `http://localhost:3000/auth/callback`.
-   2. *Authentication → Sign In / Providers*: correo (mínimo 8 caracteres) y Google (ver `supabase.md`).
+   2. *Authentication → Sign In / Providers*: correo (mínimo 8 caracteres, con mayúscula, minúscula y número) y Google (ver `supabase.md`).
    3. *Authentication → Multi-Factor*: activar **TOTP** (obligatorio para administración).
    4. *Authentication → Emails*: plantillas de `supabase/templates/` y SMTP propio (Resend recomendado).
    5. *Project Settings → Database*: anotar la contraseña de la base (o restablecerla) para armar `DATABASE_URL` y `DIRECT_URL`.

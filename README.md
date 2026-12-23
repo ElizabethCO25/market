@@ -40,7 +40,7 @@ Sin `DATABASE_URL` la tienda corre en modo demo de solo lectura (decisión 0007)
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run test:e2e` | Recorridos E2E (Playwright) contra Supabase local |
 | `npm run db:migrate` / `db:deploy` / `db:seed` | Prisma |
-| `npm run staff:grant -- <correo> <ROL>` | Dar rol OPERADOR / ADMINISTRADORA / CLIENTE |
+| `npm run staff:grant -- <correo> <ROL>` | Dar rol REPARTIDOR / OPERADOR / ADMINISTRADORA / CLIENTE |
 | `npm run preview:static` | Vista previa estática para GitHub Pages |
 
 ## Documentación
