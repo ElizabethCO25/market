@@ -1,14 +1,13 @@
 "use client"
 
-/** Formularios de configuración de reglas y de alta/baja de personal. */
+/** Formularios de configuración de reglas de venta y envío. */
 
-import { UserPlus } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { centsToInput, inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
 import type { StoreSettings } from "@/domain/settings"
-import { grantStaffAction, revokeStaffAction, saveSettingsAction } from "@/server/actions/admin-ops"
+import { saveSettingsAction } from "@/server/actions/admin-ops"
 
 const WEEKDAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"]
 
@@ -79,63 +78,5 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
         {pending ? "Guardando…" : "Guardar configuración"}
       </Button>
     </form>
-  )
-}
-
-export function AddStaffForm() {
-  const [pending, start] = useTransition()
-  const [email, setEmail] = useState("")
-  const [role, setRole] = useState<"OPERADOR" | "ADMINISTRADORA">("OPERADOR")
-  return (
-    <form
-      className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        start(async () => {
-          const r = await grantStaffAction({ email, role })
-          if (!r.ok) return void toast.error(r.error)
-          toast.success("Acceso otorgado")
-          setEmail("")
-        })
-      }}
-    >
-      <p className="text-label-lg">Agregar personal</p>
-      <p className="text-body-sm text-muted-foreground">La persona primero crea su cuenta en la tienda; luego le das acceso con su correo.</p>
-      <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
-        <MiniField label="Correo de la cuenta" id="st-email">
-          <input id="st-email" type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
-        </MiniField>
-        <MiniField label="Rol" id="st-role">
-          <select id="st-role" className={inputClass} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
-            <option value="OPERADOR">Operación</option>
-            <option value="ADMINISTRADORA">Administración</option>
-          </select>
-        </MiniField>
-      </div>
-      <Button type="submit" variant="secondary" disabled={pending || !email}>
-        <UserPlus className="size-5" aria-hidden /> Dar acceso
-      </Button>
-    </form>
-  )
-}
-
-export function RevokeButton({ id, name }: { id: string; name: string }) {
-  const [pending, start] = useTransition()
-  return (
-    <Button
-      size="sm"
-      variant="outline"
-      disabled={pending}
-      aria-label={`Desactivar acceso de ${name}`}
-      onClick={() =>
-        start(async () => {
-          const r = await revokeStaffAction(id)
-          if (!r.ok) return void toast.error(r.error)
-          toast.success("Acceso retirado")
-        })
-      }
-    >
-      Desactivar
-    </Button>
   )
 }

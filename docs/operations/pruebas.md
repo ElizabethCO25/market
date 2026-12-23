@@ -11,7 +11,8 @@
 ## Recorridos E2E (`e2e/journeys.spec.ts`)
 1. **Cliente**: agrega productos hasta superar el mínimo → ingresa → entrega → resumen → acepta términos → pedido registrado con código `P+YYMMDD-XXX` → enlace de WhatsApp con el código.
 2. **Operación**: ingresa al panel como OPERADOR → abre ese pedido → confirma el adelanto (referencia Yape) → lo pasa a "En preparación".
-3. **Administración**: ingresa como ADMINISTRADORA → enrola el autenticador (TOTP calculado en la prueba) → cambia el precio de "Tomate italiano" → la tienda muestra el precio nuevo al instante.
+3. **Administración**: ingresa como ADMINISTRADORA → enrola el autenticador (TOTP calculado en la prueba) → cambia el precio de "Tomate italiano" → la tienda muestra el precio nuevo al instante → abre **Usuarios** desde el menú.
+4. **Contraseña**: en el registro, cada requisito se marca al cumplirse y no se envía el formulario si falta alguno.
 
 `e2e/global-setup.ts` crea (o reutiliza) tres cuentas `e2e-*@market.test`, les asigna rol y borra los factores MFA de la
 administradora de prueba en cada corrida. **Se niega a correr contra un Supabase que no sea local.**

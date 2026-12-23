@@ -1,7 +1,7 @@
 # Manual del panel interno (operación semanal)
 
 Acceso: `https://<dominio>/panel/ingresar`. Operación ve Pedidos, Pedidos fijos, Productos, Ruta e Incidencias.
-Administración ve además Reclamos, Reportes, Configuración y Auditoría, y necesita su app autenticadora (Google Authenticator, 1Password, etc.).
+Administración ve además Reclamos, Reportes, Usuarios, Configuración y Auditoría, y necesita su app autenticadora (Google Authenticator, 1Password, etc.).
 
 ## Ciclo semanal
 
@@ -43,5 +43,5 @@ El catálogo real se versiona en `prisma/data/catalogo.ts` y las fotos en `publi
 1. Descargar la plantilla (trae slugs y precios actuales). 2. Editar en Excel/Sheets y guardar como CSV.
 3. Subir → revisar la vista previa (errores en rojo, variaciones > 50 % en ámbar). 4. Aplicar. 5. Si algo salió mal: **Revertir** en el historial.
 
-## Personal
-Configuración → Personal: dar o quitar rol de Operación o Administración a una cuenta que ya exista en la tienda y tenga el correo confirmado. El rol se asigna a la cuenta que ingresa con ese correo. No edites correos a mano en la tabla `perfiles` de Supabase: no cambia el correo de ingreso y el panel rechazará dar acceso hasta corregirlo.
+## Usuarios
+Menú **Usuarios** (`/panel/usuarios`, solo Administración): dar o quitar rol de Operación o Administración a una cuenta que ya exista en la tienda y tenga el correo confirmado. El rol se asigna a la cuenta que ingresa con ese correo. No edites correos a mano en la tabla `perfiles` de Supabase: no cambia el correo de ingreso y el panel rechazará dar acceso hasta corregirlo.

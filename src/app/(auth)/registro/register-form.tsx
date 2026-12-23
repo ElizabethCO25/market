@@ -12,11 +12,13 @@ import { GoogleButton } from "@/components/account/google-button"
 import { useStore } from "@/components/store/store-provider"
 import { describedBy, Field } from "@/components/forms/field"
 import { FormAlert } from "@/components/forms/form-alert"
+import { PasswordChecklist } from "@/components/forms/password-checklist"
 import { PasswordInput } from "@/components/forms/password-input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { formatPEN } from "@/domain/money"
+import { checkPassword } from "@/domain/password"
 import { REFERRAL_REWARD_CENTS } from "@/domain/referral"
 import { useNextPath } from "@/features/auth/use-next-path"
 import { useGateway, useResetSession } from "@/features/gateway/provider"
@@ -124,7 +126,7 @@ export function RegisterForm() {
         onSubmit={async (e) => {
           e.preventDefault()
           const errs: Record<string, string> = {}
-          if (password.length < 8) errs.password = "La contraseña debe tener al menos 8 caracteres."
+          if (!checkPassword(password).valid) errs.password = "Completa los requisitos de la contraseña."
           if (confirm !== password) errs.confirm = "Las contraseñas no coinciden."
           if (!consent) errs.consent = "Debes autorizar el tratamiento de datos para crear tu cuenta."
           setErrors(errs)
@@ -145,8 +147,19 @@ export function RegisterForm() {
         <Field id="email" label="Correo electrónico" srOnlyLabel>
           <Input {...describedBy("email")} type="email" autoComplete="email" inputMode="email" placeholder="Correo electrónico" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field id="password" label="Contraseña" error={errors.password} srOnlyLabel>
-          <PasswordInput {...describedBy("password", errors.password)} autoComplete="new-password" placeholder="Contraseña (mín. 8 caracteres)" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field id="password" label="Contraseña" srOnlyLabel>
+          <PasswordInput
+            {...describedBy("password", errors.password)}
+            aria-describedby="password-rules"
+            autoComplete="new-password"
+            placeholder="Contraseña"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              if (errors.password && checkPassword(e.target.value).valid) setErrors(({ password: _, ...rest }) => rest)
+            }}
+          />
+          <PasswordChecklist id="password-rules" password={password} showMissing={!!errors.password} />
         </Field>
         <Field id="confirm" label="Confirmar contraseña" error={errors.confirm} srOnlyLabel>
           <PasswordInput {...describedBy("confirm", errors.confirm)} autoComplete="new-password" placeholder="Confirmar contraseña" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
