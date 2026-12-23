@@ -25,6 +25,8 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 | Mis pedidos con línea de tiempo, detalle, pedir lo mismo, cancelar antes del cierre | `/pedidos`, `/pedidos/detalle` |
 | Reportar un problema (incidencia) | `/pedidos/reportar` |
 | Pedido fijo semanal: lista, pausar, saltar semana | `/pedido-fijo` |
+| Convertir un pedido anterior en pedido fijo (reemplaza la lista con confirmación) | `/pedidos/detalle` |
+| Aviso de variación de precios en el pedido fijo | `/pedido-fijo` |
 | Invitar amigos (código único, S/ 15 para ambos) | `/invitar` |
 | Mi perfil: datos, direcciones, saldo a favor, eliminación de datos | `/perfil` |
 

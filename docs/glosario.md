@@ -16,6 +16,7 @@ Términos del negocio y su nombre en el código, para que nuevos equipos hablen 
 | Modo de venta | `SellMode` `KG` / `UNIT` / `BOTH` | Por peso, por unidad/atado/bandeja, o ambos (unidades convertidas a peso estimado). |
 | Total final | `finalTotalCents` | Total real tras pesar; reemplaza al estimado para calcular el saldo. |
 | Pedido fijo | `StandingOrder` | Lista semanal que se convierte en pedido cada sábado si no está pausada ni saltada. |
+| Convertir en pedido fijo | `saveStandingOrder` | Copia las líneas y la dirección de un pedido al pedido fijo de la cuenta. |
 | Saltar semana | `skipDate` | El pedido fijo no se genera solo para la próxima entrega. |
 | Incidencia | `Incident` | "Reportar un problema": faltante, calidad, cantidad, etc. Se resuelve con crédito, reembolso o reposición. |
 | Reclamo / hoja | `Complaint`, `LR-AAAA-NNN` | Registro del Libro de Reclamaciones (Indecopi). Respuesta en 30 días calendario. |

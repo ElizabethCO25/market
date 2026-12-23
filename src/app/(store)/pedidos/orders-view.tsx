@@ -116,7 +116,7 @@ function Orders({ viewer }: { viewer: Viewer }) {
                         </Link>
                       </Button>
                       {(o.status === "ENTREGADO" || o.status === "CANCELADO") && (
-                        <Button variant="ghost" size="sm" onClick={() => repeat(o.lines)}>
+                        <Button variant="secondary" size="sm" onClick={() => repeat(o.lines)}>
                           <Repeat className="size-4" aria-hidden /> Pedir lo mismo
                         </Button>
                       )}

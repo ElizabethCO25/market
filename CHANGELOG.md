@@ -23,6 +23,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Campos homologados en toda la plataforma: `Input`, `Textarea`, `Select` y los campos del panel comparten un solo estilo (`src/components/ui/field-style.ts`). Tienda y acceso usan 48 px; el panel, 44 px. La tienda (Pedido fijo, Perfil y Libro de Reclamaciones) usa el mismo combo box que el panel; ya no queda ningún `<select>` nativo. En móvil el texto de los campos del panel sube a 16 px para que el iPhone no acerque la página al tocarlos. La casilla "Mostrar en Recomendados" usa el `Checkbox` de la marca.
 
 ### Agregado
+- Detalle del pedido: "Pedir lo mismo" pasa a botón principal y se suma **Convertir en pedido fijo**, que copia los productos y la dirección del pedido al pedido fijo semanal. Si ya existe uno, pide confirmación antes de reemplazar su lista; si estaba en pausa, lo reactiva. Los productos retirados del catálogo se omiten y se avisa cuáles (decisión 0016). En Mis pedidos, "Pedir lo mismo" también se resalta.
+- Pedido fijo semanal: mensaje fijo que explica que los precios pueden variar de un pedido a otro y que el cambio se avisa en esa pantalla, y aviso "Los precios cambiaron" con cuánto subió o bajó la lista respecto a la última visita (se compara contra el último total visto en ese navegador).
 - Ruta: la lista de compra se exporta a **Excel** y se envía por **WhatsApp** con una casilla por producto.
 - Ruta: **orden automático** de las paradas desde Jirón Diego de Almagro (Jesús María), por distrito, calle y número. Se puede llevar cualquier parada a otra posición y volver al orden automático (decisión 0016). Variable opcional `ROUTE_ORIGIN_ADDRESS`.
 - Ruta: entregas por distrito, programadas y completadas.
