@@ -10,6 +10,7 @@ Plantilla: `.env.example`. Cada ambiente (Development, Preview, Production) tien
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | público | sí | Clave publicable (Auth desde el navegador). |
 | `SUPABASE_SERVICE_ROLE_KEY` | servidor | para fotos | Clave secreta; solo la usa el servidor para subir fotos al bucket `productos`. |
 | `CRON_SECRET` | servidor | en Vercel | Protege `/api/cron/pedidos-fijos`. |
+| `ROUTE_ORIGIN_ADDRESS` | servidor | no | Dirección exacta desde donde sale el reparto. Vacía = "Jirón Diego de Almagro, Jesús María". No va en el código porque el repositorio es público. |
 | `RESEND_API_KEY` | servidor | para correos | Sin ella los correos solo se registran en consola (desarrollo). |
 | `EMAIL_FROM` | servidor | con Resend | Remitente verificado, p. ej. `Market <hola@market.pe>`. |
 | `EMAIL_UNSUBSCRIBE_SECRET` | servidor | recomendado | Firma los enlaces de baja de correos. Sin él, la baja se ofrece respondiendo "BAJA" al correo. No cambiarlo una vez en uso. |

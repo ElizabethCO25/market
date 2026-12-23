@@ -1,6 +1,6 @@
 # Manual del panel interno (operación semanal)
 
-Acceso: `https://<dominio>/panel/ingresar`. Reparto ve solo Repartos. Operación ve Pedidos, Pedidos fijos, Productos, Ruta e Incidencias.
+Acceso: `https://<dominio>/panel/ingresar`. Reparto ve solo Repartos. Operación ve Pedidos, Pedidos fijos, Productos, Checklist de armado, Ruta e Incidencias.
 Administración ve además Reclamos, Reportes, Usuarios, Configuración y Auditoría, y necesita su app autenticadora (Google Authenticator, 1Password, etc.).
 
 **Cierre por inactividad:** tras 10 minutos sin usar el panel, la sesión se cierra. Dos minutos antes aparece un aviso con sonido: elige **Continuar** para seguir o **Cerrar sesión ahora**. Si no eliges, se cierra y los cambios sin guardar se pierden.
@@ -24,9 +24,10 @@ Los pedidos aparecen cuando Operación los pasa a **En preparación**.
 | Al llegar cada pedido | Coordinar el adelanto por WhatsApp; al recibirlo, **Confirmar 50 % de adelanto** con método y referencia | Pedidos |
 | Viernes 24:00 | Cierre automático de pedidos | — |
 | Sábado 00:05 | Se generan los pedidos fijos (o "Generar pedidos ahora") | Pedidos fijos |
-| Sábado | Comprar con la **Lista de compra** (solo pedidos con adelanto); anotar mermas | Ruta del domingo → Lista de compra |
-| Sábado / domingo temprano | Pasar pedidos a **En preparación**, marcar armado, ajustar **total final** tras pesar | Pedidos / Ruta |
-| Domingo 8:00–12:00 | Ordenar paradas, pasar a **En camino**, cobrar saldo, marcar **Entregado** | Ruta del domingo |
+| Sábado | Comprar con la **Lista de compra** (solo pedidos con adelanto): **Enviar por WhatsApp** o **Exportar a Excel**; anotar mermas | Ruta del domingo → Lista de compra |
+| Sábado / domingo temprano | Pasar pedidos a **En preparación**, verificar y marcar armado, ajustar **total final** tras pesar | Pedidos / Checklist de armado |
+| Domingo 8:00–12:00 | Revisar el orden de las paradas, pasar a **En camino**, cobrar saldo, marcar **Entregado** | Ruta del domingo |
+| Domingo 8:00–12:00 | Seguir el avance en vivo (Administración) | Resumen |
 | Lunes | Resolver incidencias (crédito, reembolso, reposición) y responder reclamos dentro de su plazo | Incidencias / Reclamos |
 
 ## Reglas que el panel hace cumplir
@@ -35,6 +36,19 @@ Los pedidos aparecen cuando Operación los pasa a **En preparación**.
 - Los pedidos sin adelanto confirmado no entran en la lista de compra ni en la ruta.
 - Un precio cambiado no altera pedidos ya registrados.
 - Toda acción queda en Auditoría con nombre y hora.
+
+## Lista de compra y ruta
+- **Enviar por WhatsApp** abre WhatsApp con la lista escrita y una casilla ☐ por producto; eliges a quién mandarla. Las casillas son texto: WhatsApp no permite marcarlas con un toque. Incluye las notas de merma o calibre.
+- **Exportar a Excel** descarga la lista con columna "Comprado", pesos, unidades, notas y total.
+- Las dos opciones llevan la lista completa, aunque tengas un filtro activo.
+- La ruta sale ordenada desde Jirón Diego de Almagro, por distrito, calle y número. El sistema no conoce la ubicación de cada calle: revisa el orden dentro de cada distrito.
+- Para cambiarla, elige el número de posición de la parada o usa las flechas. El repartidor ve el mismo orden. **Ordenar automáticamente** descarta tus cambios.
+
+## Checklist de armado
+Menú **Checklist de armado**: arriba, las cantidades (por armar, armados, productos por armar y pedidos con avisos). Los pedidos salen plegados y primero los que faltan; toca uno para abrirlo. Marca los productos a medida que los pones; al completarlos se habilita **Marcar armado**. Los avisos en ámbar señalan datos por revisar y no impiden armar. El avance de un pedido a medio armar queda solo en ese equipo. **Volver a Por armar** lo deshace mientras no haya salido.
+
+## Resumen en vivo (Administración)
+Menú **Resumen**: pedidos programados, por salir, en ruta y completados de la entrega vigente, y el avance por distrito. Se actualiza solo cada 5 segundos. La sesión igual se cierra a los 10 minutos sin mover el mouse ni tocar la pantalla.
 
 ## Presentación de los productos
 

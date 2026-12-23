@@ -46,7 +46,10 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 | Pedidos fijos: listado y pausa | `/panel/pedidos-fijos` |
 | Productos: edición rápida, ficha completa, promoción, foto, agotar/reactivar, alta de productos | `/panel/productos`, `/panel/productos/[id]`, `/panel/productos/nuevo` |
 | Carga masiva de precios con vista previa y reversión | `/panel/productos/importar` |
-| Lista de compra del sábado (consolidada, con notas de merma) y ruta del domingo (orden, armado, cobro) | `/panel/ruta` |
+| Lista de compra del sábado: consolidada con totales, notas de merma, exportación a Excel y envío por WhatsApp con casillas | `/panel/ruta`, `/panel/exportar/compra` |
+| Ruta del domingo: orden automático desde Jesús María, cambio manual de posición y cobro | `/panel/ruta` |
+| Checklist de armado: verificación por producto, avisos de datos y cantidades | `/panel/armado` |
+| Entregas por distrito (programadas y completadas) | `/panel/ruta` |
 | Incidencias: resolver con crédito, reembolso, reposición o rechazo | `/panel/incidencias` |
 
 ## 5. Administración (rol ADMINISTRADORA, con MFA)
@@ -56,6 +59,7 @@ Todo lo de Operación, más:
 | Funcionalidad | Ruta |
 |---|---|
 | Libro de reclamaciones: plazos, respuesta por correo, estados | `/panel/reclamos` |
+| Resumen en vivo de la entrega: programados, por salir, en ruta, completados y avance por distrito | `/panel/resumen` |
 | Reportes de la semana y exportación CSV de pedidos | `/panel/reportes`, `/panel/exportar` |
 | Configuración de reglas (mínimo, delivery, cierre, entrega, horario de atención) y foto de acceso | `/panel/configuracion` |
 | Usuarios del panel: dar o quitar acceso y rol (Repartidor, Operación o Administración) | `/panel/usuarios` |
