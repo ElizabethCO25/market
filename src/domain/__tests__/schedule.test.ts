@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { dbDateFromKey, dbDateKey, formatLimaDateTime, formatLimaShortDay, fromDbDate, limaDateKey, formatRemaining, nextCutoff, nextDeliveryDate } from "../schedule"
+import { dbDateFromKey, dbDateKey, formatLimaDateTime, formatLimaShortDay, formatPricesUpdatedAt, fromDbDate, limaDateKey, formatRemaining, nextCutoff, nextDeliveryDate } from "../schedule"
 import { DEFAULT_SETTINGS as S } from "../settings"
 
 // 17/12/2026 es jueves.
@@ -45,5 +45,11 @@ describe("claves de fecha", () => {
     expect(limaDateKey(new Date("2026-12-20T04:30:00Z"))).toBe("2026-12-19")
     expect(dbDateKey(dbDateFromKey("2026-12-20"))).toBe("2026-12-20")
     expect(formatLimaDateTime(new Date("2026-12-17T01:05:00Z"))).toBe("16/12/2026 20:05")
+  })
+
+  it("muestra el día de la última actualización de precios, no solo la hora", () => {
+    // 02:21 UTC del 18/12 todavía es jueves 17 en Lima.
+    expect(formatPricesUpdatedAt(new Date("2026-12-18T02:21:42Z"))).toBe("jue 17/12, 21:21 h")
+    expect(formatPricesUpdatedAt(new Date("2026-12-20T13:05:00Z"))).toBe("dom 20/12, 8:05 h")
   })
 })

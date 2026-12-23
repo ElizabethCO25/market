@@ -130,3 +130,10 @@ export function formatLimaDateTime(date: Date): string {
   const p = limaParts(date)
   return `${formatLimaDate(date)} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`
 }
+
+/** Fecha y hora de la última actualización de precios: "jue 17/12, 21:21 h" (hora de Lima). */
+export function formatPricesUpdatedAt(date: Date): string {
+  const p = limaParts(date)
+  const day = `${String(p.day).padStart(2, "0")}/${String(p.month).padStart(2, "0")}`
+  return `${weekdayShort(p.weekday)} ${day}, ${p.hour}:${String(p.minute).padStart(2, "0")} h`
+}
