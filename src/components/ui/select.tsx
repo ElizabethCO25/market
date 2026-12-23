@@ -8,6 +8,7 @@
 import { Check, ChevronDown } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 
+import { fieldBase, fieldSize } from "@/components/ui/field-style"
 import { cn } from "@/lib/utils"
 
 export interface SelectOption<T extends string = string> {
@@ -27,10 +28,13 @@ interface SelectProps<T extends string> {
   placeholder?: string
   /** `field`: campo de formulario. `pill`: filtro redondeado junto al buscador. */
   variant?: "field" | "pill"
+  /** `compact` (panel) o `lg` (tienda), igual que los demás campos. */
+  size?: keyof typeof fieldSize
   disabled?: boolean
   className?: string
   "aria-label"?: string
   "aria-describedby"?: string
+  "aria-invalid"?: boolean
 }
 
 export function Select<T extends string>({
@@ -39,12 +43,14 @@ export function Select<T extends string>({
   onValueChange,
   placeholder,
   variant = "field",
+  size = "compact",
   disabled,
   className,
   ...trigger
 }: SelectProps<T>) {
   const selected = options.find((o) => o.value === value)
-  const pill = variant === "pill"
+  // Con 16 px de relleno lateral la opción lleva 12 px; con 12 px, 8 px.
+  const wide = variant === "pill" || size === "lg"
   return (
     <SelectPrimitive.Root
       value={selected ? selected.value || EMPTY : ""}
@@ -58,8 +64,11 @@ export function Select<T extends string>({
         {...trigger}
         data-slot="select"
         className={cn(
-          "group flex h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 border border-border bg-background text-left text-body-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-muted-foreground",
-          pill ? "rounded-full px-4" : "rounded-lg px-3",
+          fieldBase,
+          fieldSize[size],
+          "group flex cursor-pointer items-center justify-between gap-2 text-left data-[placeholder]:text-muted-foreground",
+          variant === "pill" ? "rounded-full" : "rounded-lg",
+          wide ? "px-4" : "px-3",
           className,
         )}
       >
@@ -86,9 +95,10 @@ export function Select<T extends string>({
                 key={o.value}
                 value={o.value || EMPTY}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md text-body-md outline-none select-none data-[highlighted]:bg-accent data-[state=checked]:font-semibold data-[state=checked]:text-accent-foreground",
+                  "flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md outline-none select-none data-[highlighted]:bg-accent data-[state=checked]:font-semibold data-[state=checked]:text-accent-foreground",
                   // Relleno del campo menos el de la lista (4 px): el texto de las opciones cae bajo el del campo.
-                  pill ? "px-3" : "px-2",
+                  wide ? "px-3" : "px-2",
+                  size === "lg" ? "text-base" : "text-base lg:text-body-md",
                 )}
               >
                 <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>

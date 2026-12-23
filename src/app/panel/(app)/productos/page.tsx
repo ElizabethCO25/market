@@ -1,6 +1,7 @@
 /** Panel → Productos y precios: tabla con edición rápida y filtros. */
 
 import { FileUp, Plus } from "lucide-react"
+import { cn } from "@/lib/utils"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
@@ -105,21 +106,20 @@ async function ProductsTable({ searchParams }: { searchParams: Promise<SP> }) {
         {list.length === 0 ? (
           <EmptyState title="No hay productos con estos filtros" />
         ) : (
-          <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[1040px]">
-              <thead className="border-b border-border bg-muted/40">
-                <tr>
-                  <th className={th}>Producto</th>
-                  <th className={th}>Categoría</th>
-                  <th className={th}>Modo de venta</th>
-                  <th className={th}>Mínimo</th>
-                  <th className={th}>Precio</th>
-                  <th className={th}>Promoción</th>
-                  <th className={th}>Estado</th>
-                  <th className={th}>Acción</th>
+          // El corte depende del ancho de la tarjeta, no de la ventana: el menú lateral se puede ocultar.
+          <div className="@container">
+            <table role="table" className="block w-full @4xl:table @4xl:table-fixed">
+              <thead role="rowgroup" className="hidden border-b border-border bg-muted/40 @4xl:table-header-group">
+                <tr role="row">
+                  <th role="columnheader" className={cn(th, "pl-4")}>Producto</th>
+                  <th role="columnheader" className={cn(th, "w-[21%]")}>Modo de venta</th>
+                  <th role="columnheader" className={cn(th, "w-[13%]")}>Mínimo</th>
+                  <th role="columnheader" className={cn(th, "w-[17%]")}>Precio</th>
+                  <th role="columnheader" className={cn(th, "w-[14%]")}>Promoción</th>
+                  <th role="columnheader" className={cn(th, "w-[13%] pr-4")}>Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody role="rowgroup" className="grid divide-y divide-border @2xl:grid-cols-2 @2xl:gap-px @2xl:divide-y-0 @2xl:bg-border @4xl:table-row-group @4xl:divide-y @4xl:bg-transparent">
                 {list.map((p) => (
                   <ProductRow
                     key={p.id}

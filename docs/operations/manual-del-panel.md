@@ -50,7 +50,7 @@ Al crear o editar un producto, elige su **presentación**:
 
 La tienda muestra "S/ 2,39 / atado" y la cantidad como "1 atado", "2 atados". Para un paquete, indica los gramos y la etiqueta queda "Paquete de 500 g".
 
-**Cantidad mínima y peso** define desde cuánto se puede comprar un producto por peso y también cuánto suma o resta cada toque de los botones +/− en la tienda. No es el peso de cada pieza: ese va en **Peso aprox. por unidad (g)**. No aplica a productos por unidad, atado o paquete.
+**Compra mínima e incremento** define desde cuánto se puede comprar un producto por peso y también cuánto suma o resta cada toque de los botones +/− en la tienda. No es el peso de cada pieza: ese va en **Peso aprox. por unidad (g)**. No aplica a productos por unidad, atado o paquete.
 
 | Opción | Compra mínima | Cada toque de +/− |
 |---|---|---|
@@ -58,7 +58,7 @@ La tienda muestra "S/ 2,39 / atado" y la cantidad como "1 atado", "2 atados". Pa
 | 500 g (½ kg) | 500 g | 500 g |
 | 1 kg | 1 kg | 500 g |
 
-El selector **Mínimo** de la tabla de Productos cambia solo la compra mínima. Para cambiar también el incremento, edita la ficha.
+La lista de productos se adapta al ancho: en pantalla grande es tabla (sin desplazar de lado) y en tablet o celular son tarjetas con sus etiquetas. El selector **Mínimo** de Productos cambia solo la compra mínima. Para cambiar también el incremento, edita la ficha.
 
 El catálogo real se versiona en `prisma/data/catalogo.ts` y las fotos en `public/products/<slug>.webp`. Para recargarlo: `npx tsx scripts/catalog-sql.ts > catalogo.sql` y ejecutar el SQL en Supabase (actualiza por slug y oculta lo que no esté en la lista; no borra).
 

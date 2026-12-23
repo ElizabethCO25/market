@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { fieldBase, fieldSize } from "@/components/ui/field-style";
 import { Select } from "@/components/ui/select";
 
 /** Búsqueda y selects que actualizan los parámetros de la URL (filtros del lado del servidor). */
@@ -58,7 +59,7 @@ export function SearchFilters({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={placeholder}
-            className="h-11 w-full rounded-full border border-border bg-background pr-4 pl-11 text-body-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+            className={`${fieldBase} ${fieldSize.compact} rounded-full pr-4 pl-11`}
           />
         </label>
       )}

@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { Card } from "@/components/panel/filters"
 import { centsToInput, inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Select } from "@/components/ui/select"
 import { formatPEN, parseSoles } from "@/domain/money"
 import { discountedCents, discountLabel, discountPercent, MAX_DISCOUNT, parseDiscount } from "@/domain/promo"
@@ -155,11 +156,11 @@ export function ProductForm({ categories, product }: { categories: { id: string;
                 }}
               />
             </MiniField>
-            <MiniField label="Cantidad mínima y peso *" id="p-min">
+            <MiniField label="Compra mínima e incremento *" id="p-min">
               <Select
                 id="p-min"
                 disabled={f.sellMode === "UNIT"}
-                placeholder={f.sellMode === "UNIT" ? "No aplica" : "Elige la cantidad mínima"}
+                placeholder={f.sellMode === "UNIT" ? "No aplica" : "Elige la compra mínima"}
                 value={String(f.minGrams)}
                 options={MIN_OPTIONS.map((o) => ({ value: String(o.min), label: o.label }))}
                 onValueChange={(v) => {
@@ -201,7 +202,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
               />
             </MiniField>
             <label className="flex min-h-11 items-center gap-3 self-end text-body-md">
-              <input type="checkbox" className="size-5 accent-primary" checked={f.isRecommended} onChange={(e) => set("isRecommended", e.target.checked)} />
+              <Checkbox checked={f.isRecommended} onCheckedChange={(v) => set("isRecommended", v === true)} />
               Mostrar en &ldquo;Recomendados&rdquo;
             </label>
           </div>
