@@ -5,11 +5,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Panel: los combo boxes de todas las pantallas usan un solo componente (`src/components/ui/select.tsx`): lista con el estilo de Market, opciones alineadas con el texto del campo y flecha centrada (decisión 0015).
+- Panel → Productos en móvil: la página ya no se ensancha más allá de la pantalla por las etiquetas ocultas de la tabla.
 - Usuarios: nadie puede cambiar su propio rol (antes la única administradora podía quitarse el acceso).
 - Personal: al dar acceso, el panel busca la cuenta por su correo de ingreso, crea el perfil si falta y avisa si el correo figura en el perfil de otra cuenta (antes el rol podía quedar en una cuenta distinta).
 - Móvil: los comunicados y carriles de productos respetan el margen lateral; Mis pedidos, el detalle del pedido y Pedido fijo ya no se desbordan; la tarjeta de acceso mantiene su margen derecho.
 - Vista previa (GitHub Pages): el ingreso con la cuenta de prueba fallaba porque los pedidos de ejemplo usaban productos del catálogo anterior.
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
+
+### Cambiado
+- Ficha de producto: la etiqueta "Cantidad mínima y paso" ahora dice "Cantidad mínima y peso". El campo funciona igual: define el mínimo de compra y el incremento de los botones +/−.
 
 ### Agregado
 - Rol **Repartidor**: solo abre `/panel/repartos` (repartos del día, contacto del cliente, saldo por cobrar, salir a entregar, cobrar y marcar entregado). Se asigna en Panel → Usuarios y su sesión dura 3 horas (decisión 0014). Requiere la migración `20261223180000_rol_repartidor`.

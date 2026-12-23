@@ -105,7 +105,7 @@ async function ProductsTable({ searchParams }: { searchParams: Promise<SP> }) {
         {list.length === 0 ? (
           <EmptyState title="No hay productos con estos filtros" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[1040px]">
               <thead className="border-b border-border bg-muted/40">
                 <tr>

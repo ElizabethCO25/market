@@ -212,3 +212,4 @@ Component implementations live as individual HTML sticker sheet files in
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Searchbar** → `@components/searchbar.html` — `searchbar-standard`, `searchbar-with-suggestions`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+- **Combo box** → `src/components/ui/select.tsx` — `field` (formularios), `pill` (filtros). No viene de Stitch; medidas y reglas en la decisión 0015.

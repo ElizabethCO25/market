@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Select } from "@/components/ui/select";
 
 /** Búsqueda y selects que actualizan los parámetros de la URL (filtros del lado del servidor). */
 export function SearchFilters({
@@ -62,21 +63,15 @@ export function SearchFilters({
         </label>
       )}
       {selects.map((s) => (
-        <label key={s.name} className="md:w-48">
-          <span className="sr-only">{s.label}</span>
-          <select
-            value={params.get(s.name) ?? ""}
-            onChange={(e) => push({ [s.name]: e.target.value })}
-            className="h-11 w-full rounded-full border border-border bg-background px-4 text-body-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
-          >
-            <option value="">{s.label}</option>
-            {s.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          key={s.name}
+          variant="pill"
+          className="md:w-60"
+          aria-label={s.label}
+          value={params.get(s.name) ?? ""}
+          onValueChange={(v) => push({ [s.name]: v })}
+          options={[{ value: "", label: s.label }, ...s.options]}
+        />
       ))}
       {count && (
         <p className="shrink-0 text-body-sm text-muted-foreground">{count}</p>

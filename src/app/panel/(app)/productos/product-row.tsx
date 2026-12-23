@@ -2,7 +2,7 @@
 
 /** Fila editable de producto: precio, modo de venta, mínimo y agotado. */
 
-import { detectPresentation, PRESENTATIONS, type PresentationId } from "@/domain/presentation"
+import { detectPresentation, PRESENTATIONS } from "@/domain/presentation"
 import { Pencil, Plus } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -13,6 +13,7 @@ import { centsToInput, inputClass as baseInput } from "@/components/panel/form-b
 const inputClass = baseInput.replace("w-full ", "")
 import { Tag } from "@/components/panel/status-pill"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import { formatPEN } from "@/domain/money"
 import { formatGrams } from "@/domain/quantity"
 import { assetPath } from "@/lib/asset"
@@ -74,37 +75,28 @@ export function ProductRow({ product }: { product: RowProduct }) {
         <label className="sr-only" htmlFor={`mode-${product.id}`}>
           Presentación de {product.name}
         </label>
-        <select
+        <Select
           id={`mode-${product.id}`}
-          className={`${inputClass} w-52`}
+          className="w-52"
           value={detectPresentation(product.sellMode, product.unitShort)}
           disabled={pending}
-          onChange={(e) => save({ id: product.id, presentation: e.target.value as PresentationId }, "Presentación actualizada")}
-        >
-          {MODES.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.label}
-            </option>
-          ))}
-        </select>
+          options={MODES}
+          onValueChange={(presentation) => save({ id: product.id, presentation }, "Presentación actualizada")}
+        />
       </td>
       <td className={td}>
         <label className="sr-only" htmlFor={`min-${product.id}`}>
           Mínimo de {product.name}
         </label>
-        <select
+        <Select
           id={`min-${product.id}`}
-          className={`${inputClass} w-28`}
-          value={product.minGrams}
+          className="w-28"
+          placeholder="No aplica"
+          value={String(product.minGrams)}
           disabled={pending || product.sellMode === "UNIT"}
-          onChange={(e) => save({ id: product.id, minGrams: Number(e.target.value) }, "Mínimo actualizado")}
-        >
-          {Array.from(new Set([...MINIMUMS, product.minGrams])).sort((a, b) => a - b).map((g) => (
-            <option key={g} value={g}>
-              {formatGrams(g)}
-            </option>
-          ))}
-        </select>
+          options={Array.from(new Set([...MINIMUMS, product.minGrams])).sort((a, b) => a - b).map((g) => ({ value: String(g), label: formatGrams(g) }))}
+          onValueChange={(v) => save({ id: product.id, minGrams: Number(v) }, "Mínimo actualizado")}
+        />
       </td>
       <td className={td}>
         <form
