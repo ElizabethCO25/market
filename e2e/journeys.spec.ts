@@ -1,4 +1,6 @@
+import "dotenv/config"
 import { expect, test, type Page } from "@playwright/test"
+import { Client } from "pg"
 
 import { E2E_USERS, totp } from "./fixtures"
 
@@ -7,7 +9,9 @@ import { E2E_USERS, totp } from "./fixtures"
  *  1. Cliente: catálogo → carrito → entrega → resumen → pedido registrado → WhatsApp.
  *  2. Operación: confirma el adelanto del pedido y lo pasa a "En preparación".
  *  3. Administración (con MFA): cambia un precio y la tienda lo muestra al instante.
- *  4. Registro: los requisitos de la contraseña se marcan en vivo (no crea cuentas).
+ *  4. Panel: avisa antes de cerrar la sesión por inactividad, permite seguir y la cierra al vencer.
+ *  5. Reparto: la administradora da el rol Repartidor, que solo ve los repartos, cobra y entrega; su sesión dura 3 horas.
+ *  6. Registro: los requisitos de la contraseña se marcan en vivo (no crea cuentas).
  */
 test.describe.configure({ mode: "serial" })
 
@@ -107,6 +111,51 @@ test("operación confirma el adelanto y pasa el pedido a preparación", async ({
   await page.waitForURL(/panel\/pedidos/)
 })
 
+test("el panel avisa antes de cerrar la sesión por inactividad y la cierra al vencer", async ({ page }) => {
+  // Cuenta las notas que realmente se programan: solo ocurre si el navegador permite audio.
+  await page.addInitScript(() => {
+    const create = AudioContext.prototype.createOscillator
+    AudioContext.prototype.createOscillator = function () {
+      document.documentElement.dataset.notes = String(Number(document.documentElement.dataset.notes ?? 0) + 1)
+      return create.call(this)
+    }
+  })
+  const notes = () => page.evaluate(() => Number(document.documentElement.dataset.notes ?? 0))
+  await page.clock.install()
+  await staffLogin(page, E2E_USERS.operador.email, E2E_USERS.operador.password)
+  await page.waitForURL(/panel\/pedidos/, { timeout: 30_000 })
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("market-panel-activity"))).not.toBeNull()
+  const warning = page.getByRole("alertdialog", { name: "Tu sesión está por finalizar" })
+
+  await page.clock.fastForward("07:00")
+  await expect(warning).toBeHidden()
+  await page.clock.fastForward("01:10")
+  await expect(warning).toBeVisible()
+  await expect.poll(notes).toBe(4)
+  // Mover el mouse no basta: hay que elegir.
+  await page.mouse.move(200, 200)
+  await page.mouse.move(300, 300)
+  await page.clock.fastForward("00:05")
+  await expect(warning).toBeVisible()
+
+  // El sonido se repite cada 30 segundos.
+  await page.clock.fastForward("00:30")
+  await expect.poll(notes).toBe(8)
+
+  await warning.getByRole("button", { name: "Continuar" }).click()
+  await expect(warning).toBeHidden()
+  await page.clock.fastForward("07:00")
+  await expect(warning).toBeHidden()
+  await page.reload()
+  await expect(page.getByRole("heading", { name: "Pedidos", exact: true })).toBeVisible()
+
+  await page.clock.fastForward("11:00")
+  await page.waitForURL(/panel\/ingresar\?motivo=inactividad/)
+  await expect(page.getByText("Cerramos tu sesión por inactividad")).toBeVisible()
+  await page.goto("/panel/pedidos")
+  await page.waitForURL(/panel\/ingresar/)
+})
+
 test("administración cambia un precio con MFA y la tienda lo refleja", async ({ page }) => {
   await staffLogin(page, E2E_USERS.admin.email, E2E_USERS.admin.password)
   const secret = (await page.locator("span.font-mono").textContent({ timeout: 20_000 }))!.trim()
@@ -135,4 +184,74 @@ test("administración cambia un precio con MFA y la tienda lo refleja", async ({
   await page.getByRole("link", { name: "Usuarios", exact: true }).click()
   await page.waitForURL(/panel\/usuarios/)
   await expect(page.getByText(E2E_USERS.operador.email)).toBeVisible()
+
+  // Da acceso como Repartidor a una cuenta que era solo cliente.
+  await page.fill("#st-email", E2E_USERS.repartidor.email)
+  await page.selectOption("#st-role", "REPARTIDOR")
+  await page.getByRole("button", { name: "Dar acceso" }).click()
+  await expect(page.getByRole("listitem").filter({ hasText: E2E_USERS.repartidor.email })).toContainText("Repartidor")
+})
+
+test("reparto solo ve los repartos, cobra el saldo y entrega", async ({ page }) => {
+  test.skip(!orderCode, "Necesita el pedido preparado por operación")
+  // Tras el cierre del viernes el pedido queda para la semana siguiente: se mueve al reparto vigente.
+  const db = new Client({ connectionString: (process.env.DIRECT_URL || process.env.DATABASE_URL || "").replace(/^"|"$/g, "") })
+  await db.connect()
+  await db.query(
+    `UPDATE pedidos SET fecha_entrega = d.hoy + ((7 - extract(dow FROM d.hoy)::int) % 7)
+     FROM (SELECT (now() AT TIME ZONE 'America/Lima')::date AS hoy) d WHERE codigo = $1`,
+    [orderCode],
+  )
+
+  await staffLogin(page, E2E_USERS.repartidor.email, E2E_USERS.repartidor.password)
+  await page.waitForURL(/panel\/repartos/, { timeout: 30_000 })
+  await expect(page.locator("#panel-nav nav").getByRole("link")).toHaveText(["Repartos"])
+  for (const path of ["pedidos", "productos", "ruta", "incidencias", "pedidos-fijos", "usuarios", "configuracion", "reportes"]) {
+    await page.goto(`/panel/${path}`)
+    await page.waitForURL(/panel\/repartos/)
+  }
+  expect((await page.request.get("/panel/exportar?fecha=2026-12-27")).status()).toBe(401)
+
+  const stop = page.locator("#contenido").getByRole("listitem").filter({ hasText: orderCode })
+  await expect(stop).toContainText("Av. Benavides 1240")
+  await stop.getByRole("button", { name: "Salir a entregar" }).click()
+  const deliver = stop.getByRole("button", { name: /^Cobré S\/ .* y entregué$/ })
+  await expect(deliver).toBeDisabled()
+  await stop.getByLabel("¿Cómo pagó el saldo?").selectOption("EFECTIVO")
+  await deliver.click()
+  await expect(stop).toContainText("Entregado")
+  // Con la entrega hecha se ocultan la dirección y el contacto.
+  await expect(stop).not.toContainText("Av. Benavides 1240")
+  await expect(stop.getByRole("link")).toHaveCount(0)
+
+  // El cobro quedó registrado una sola vez y cubre todo el saldo.
+  const { rows } = await db.query(
+    `SELECT count(*) FILTER (WHERE g.tipo = 'SALDO')::int AS cobros,
+            coalesce(p.total_final_centimos, p.total_centimos) - sum(g.monto_centimos)::int AS pendiente
+     FROM pedidos p JOIN pagos g ON g.pedido_id = p.id WHERE p.codigo = $1 GROUP BY p.id`,
+    [orderCode],
+  )
+  await db.end()
+  expect(rows).toEqual([{ cobros: 1, pendiente: 0 }])
+})
+
+test("la sesión de reparto dura 3 horas y se puede renovar", async ({ page }) => {
+  await page.clock.install()
+  await staffLogin(page, E2E_USERS.repartidor.email, E2E_USERS.repartidor.password)
+  await page.waitForURL(/panel\/repartos/, { timeout: 30_000 })
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("market-panel-activity"))).not.toBeNull()
+  const warning = page.getByRole("alertdialog", { name: "Tu sesión está por finalizar" })
+
+  await page.clock.fastForward("02:57:00")
+  await expect(warning).toBeHidden()
+  // La actividad no extiende la sesión: el aviso sale igual.
+  await page.mouse.move(200, 200)
+  await page.clock.fastForward("01:10")
+  await expect(warning).toContainText("vence cada 3 horas")
+  await warning.getByRole("button", { name: "Continuar" }).click()
+  await expect(warning).toBeHidden()
+
+  await page.clock.fastForward("03:01:00")
+  await page.waitForURL(/panel\/ingresar\?motivo=tiempo/)
+  await expect(page.getByText("Tu sesión de reparto venció.")).toBeVisible()
 })

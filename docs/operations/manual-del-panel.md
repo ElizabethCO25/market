@@ -1,7 +1,20 @@
 # Manual del panel interno (operación semanal)
 
-Acceso: `https://<dominio>/panel/ingresar`. Operación ve Pedidos, Pedidos fijos, Productos, Ruta e Incidencias.
+Acceso: `https://<dominio>/panel/ingresar`. Reparto ve solo Repartos. Operación ve Pedidos, Pedidos fijos, Productos, Ruta e Incidencias.
 Administración ve además Reclamos, Reportes, Usuarios, Configuración y Auditoría, y necesita su app autenticadora (Google Authenticator, 1Password, etc.).
+
+**Cierre por inactividad:** tras 10 minutos sin usar el panel, la sesión se cierra. Dos minutos antes aparece un aviso con sonido: elige **Continuar** para seguir o **Cerrar sesión ahora**. Si no eliges, se cierra y los cambios sin guardar se pierden.
+
+Quien reparte tiene una sesión de 3 horas desde que ingresa, con el mismo aviso; **Continuar** la renueva por otras 3 horas.
+
+## Reparto (rol Repartidor)
+1. Ingresar en `/panel/ingresar` desde el celular. Se abre **Repartos** con las paradas en el orden que definió Operación.
+2. Al salir con el pedido, tocar **Salir a entregar**. Usar **Llamar** o **WhatsApp** para avisar al cliente.
+3. Al entregar, elegir cómo pagó y tocar **Cobré S/ … y entregué**. Si no hay saldo, el botón dice **Marcar entregado**.
+4. Si dice "Monto estimado", confirmar el total con Operación antes de cobrar.
+5. Si el cliente no está, no paga o paga otro monto, no marcar la entrega y avisar a Operación, que lo resuelve en Pedidos.
+
+Los pedidos aparecen cuando Operación los pasa a **En preparación**.
 
 ## Ciclo semanal
 
@@ -44,4 +57,4 @@ El catálogo real se versiona en `prisma/data/catalogo.ts` y las fotos en `publi
 3. Subir → revisar la vista previa (errores en rojo, variaciones > 50 % en ámbar). 4. Aplicar. 5. Si algo salió mal: **Revertir** en el historial.
 
 ## Usuarios
-Menú **Usuarios** (`/panel/usuarios`, solo Administración): dar o quitar rol de Operación o Administración a una cuenta que ya exista en la tienda y tenga el correo confirmado. El rol se asigna a la cuenta que ingresa con ese correo. No edites correos a mano en la tabla `perfiles` de Supabase: no cambia el correo de ingreso y el panel rechazará dar acceso hasta corregirlo.
+Menú **Usuarios** (`/panel/usuarios`, solo Administración): dar o quitar el rol de Repartidor, Operación o Administración a una cuenta que ya exista en la tienda y tenga el correo confirmado. El rol se asigna a la cuenta que ingresa con ese correo. No edites correos a mano en la tabla `perfiles` de Supabase: no cambia el correo de ingreso y el panel rechazará dar acceso hasta corregirlo.

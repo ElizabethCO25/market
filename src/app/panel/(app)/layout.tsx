@@ -4,12 +4,19 @@ import { Suspense } from "react"
 import { Logo } from "@/components/brand/logo"
 import { PanelNav } from "@/components/panel/panel-nav"
 import { PanelShell } from "@/components/panel/panel-shell"
+import { PanelSessionGuard } from "@/components/panel/session-guard"
 import { Skeleton } from "@/components/ui/skeleton"
+import { panelSessionPolicy } from "@/domain/panel-session"
 import { requireStaffPage, ROLE_LABEL } from "@/server/staff"
 
 async function StaffNav() {
-  const staff = await requireStaffPage()
-  return <PanelNav name={staff.name} role={staff.role} roleLabel={ROLE_LABEL[staff.role]} />
+  const staff = await requireStaffPage("REPARTIDOR")
+  return (
+    <>
+      <PanelNav name={staff.name} role={staff.role} roleLabel={ROLE_LABEL[staff.role]} />
+      <PanelSessionGuard {...panelSessionPolicy(staff.role)} />
+    </>
+  )
 }
 
 function NavSkeleton() {

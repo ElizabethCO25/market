@@ -4,6 +4,8 @@ import crypto from "node:crypto"
 export const E2E_USERS = {
   cliente: { email: "e2e-cliente@market.test", password: "E2e-clave-1234", role: "CLIENTE" },
   operador: { email: "e2e-operador@market.test", password: "E2e-clave-1234", role: "OPERADOR" },
+  // Empieza como cliente: la administradora le da el rol Repartidor desde Usuarios.
+  repartidor: { email: "e2e-repartidor@market.test", password: "E2e-clave-1234", role: "CLIENTE" },
   admin: { email: "e2e-admin@market.test", password: "E2e-clave-1234", role: "ADMINISTRADORA" },
 } as const
 

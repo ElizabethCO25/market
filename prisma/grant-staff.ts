@@ -3,19 +3,20 @@
  * o con Google). Uso:
  *   npm run staff:grant -- correo@dominio.pe ADMINISTRADORA
  *   npm run staff:grant -- correo@dominio.pe OPERADOR
+ *   npm run staff:grant -- correo@dominio.pe REPARTIDOR
  *   npm run staff:grant -- correo@dominio.pe CLIENTE   (retira el acceso al panel)
- * La primera administradora se crea así; las siguientes se gestionan desde Panel → Configuración.
+ * La primera administradora se crea así; las siguientes se gestionan desde Panel → Usuarios.
  */
 import "dotenv/config"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../src/generated/prisma/client"
 
 const [email, role] = process.argv.slice(2)
-const ROLES = ["CLIENTE", "OPERADOR", "ADMINISTRADORA"] as const
+const ROLES = ["CLIENTE", "REPARTIDOR", "OPERADOR", "ADMINISTRADORA"] as const
 
 async function main() {
   if (!email || !ROLES.includes(role as (typeof ROLES)[number])) {
-    console.error("Uso: npm run staff:grant -- correo@dominio.pe ADMINISTRADORA|OPERADOR|CLIENTE")
+    console.error("Uso: npm run staff:grant -- correo@dominio.pe ADMINISTRADORA|OPERADOR|REPARTIDOR|CLIENTE")
     process.exit(1)
   }
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL! }) })

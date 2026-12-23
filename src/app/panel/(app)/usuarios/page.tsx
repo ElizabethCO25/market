@@ -7,7 +7,7 @@ import { PanelPageSkeleton } from "@/components/panel/page-skeleton"
 import { PanelContent, PanelHeader } from "@/components/panel/panel-header"
 import { Tag } from "@/components/panel/status-pill"
 import { getDb } from "@/server/db"
-import { requireStaffPage, ROLE_LABEL } from "@/server/staff"
+import { requireStaffPage, ROLE_LABEL, type StaffRole } from "@/server/staff"
 import { AddStaffForm, RevokeButton } from "./staff-forms"
 
 export const metadata: Metadata = { title: "Usuarios" }
@@ -26,7 +26,7 @@ export default function Page() {
 async function UsersContent() {
   const me = await requireStaffPage("ADMINISTRADORA")
   const staff = await getDb().profile.findMany({
-    where: { role: { in: ["OPERADOR", "ADMINISTRADORA"] } },
+    where: { role: { not: "CLIENTE" } },
     orderBy: [{ role: "desc" }, { fullName: "asc" }],
   })
   return (
@@ -41,7 +41,7 @@ async function UsersContent() {
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-title-md">
                     {s.fullName ?? s.email}
-                    <Tag tone={s.role === "ADMINISTRADORA" ? "kraft" : "green"}>{ROLE_LABEL[s.role as "OPERADOR" | "ADMINISTRADORA"]}</Tag>
+                    <Tag tone={s.role === "ADMINISTRADORA" ? "kraft" : s.role === "OPERADOR" ? "green" : "muted"}>{ROLE_LABEL[s.role as StaffRole]}</Tag>
                   </p>
                   <p className="truncate text-body-sm text-muted-foreground">
                     {s.email} · {s.isActive ? "Activo" : "Inactivo"}

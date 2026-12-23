@@ -10,6 +10,7 @@ import { z } from "zod"
 import { parseSoles } from "@/domain/money"
 import { dbDateFromKey } from "@/domain/schedule"
 import { DEFAULT_SETTINGS, type StoreSettings } from "@/domain/settings"
+import { STAFF_ROLES } from "@/domain/staff-role"
 import type { ActionResult } from "@/features/types"
 import type { Prisma } from "@/generated/prisma/client"
 import { getSupabaseAdminClient, PRODUCT_BUCKET } from "@/lib/supabase/admin"
@@ -217,7 +218,7 @@ export async function resetLoginImageAction(): Promise<ActionResult> {
   })
 }
 
-const staffSchema = z.object({ email: z.email("Correo inválido.").trim().toLowerCase(), role: z.enum(["OPERADOR", "ADMINISTRADORA"]) })
+const staffSchema = z.object({ email: z.email("Correo inválido.").trim().toLowerCase(), role: z.enum(STAFF_ROLES) })
 
 /**
  * Da acceso al panel a una cuenta existente (la persona debe haberse registrado antes).
@@ -231,6 +232,8 @@ export async function grantStaffAction(input: z.input<typeof staffSchema>): Prom
     const { email, role } = parsed.data
     const account = await findStaffAccount(getDb(), email)
     if (!account.ok) throw new AdminError(account.error)
+    // Evita que la única administradora se quite el acceso al asignarse otro rol.
+    if (account.user.id === staff.id) throw new AdminError("No puedes cambiar tu propio rol.")
     // Quien confirmó su correo pero aún no abrió la tienda no tiene perfil: se crea aquí.
     await ensureProfile(account.user)
     await getDb().$transaction(async (tx) => {
