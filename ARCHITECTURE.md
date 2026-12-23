@@ -39,7 +39,7 @@ El cliente solo previsualiza con las mismas funciones de `src/domain`.
 - **Clientes:** `requireProfile()` en cada acción; todo se filtra por el `perfil_id` de la sesión.
 - **Personal:** `getStaffSession()` (`src/server/staff.ts`) devuelve el paso (`login`, `forbidden`, `mfa-enroll`, `mfa-verify`, `ready`).
   Las páginas usan `requireStaffPage()`; las acciones usan `adminRun(rolMinimo, fn)` (`src/server/admin/run.ts`), que
-  revalida rol y MFA, aplica límite de 120 acciones/min y convierte errores en mensajes claros. `audit()` escribe en `auditoria`.
+  revalida rol y MFA (roles jerárquicos en `src/domain/staff-role.ts`: Repartidor < Operación < Administración), aplica límite de 120 acciones/min y convierte errores en mensajes claros. `audit()` escribe en `auditoria`.
 - **Base:** RLS en todas las tablas; restricciones CHECK para reglas de dinero y formato.
 - **Web:** CSP y cabeceras en `next.config.ts` (decisión 0010).
 - Detalle: `docs/operations/checklist-seguridad.md` y decisión 0008.

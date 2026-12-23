@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 import {
   chimeSlot,
+  DELIVERY_SESSION_MS,
   formatCountdown,
   idleStatus,
   PANEL_IDLE_LIMIT_MS,
   PANEL_IDLE_WARNING_MS,
+  panelSessionPolicy,
   parseActivity,
   sessionIdFromToken,
 } from "../panel-session"
@@ -44,6 +46,21 @@ describe("cierre por inactividad del panel", () => {
     expect(formatCountdown(120_000)).toBe("2:00")
     expect(formatCountdown(64_200)).toBe("1:05")
     expect(formatCountdown(1)).toBe("0:01")
+  })
+})
+
+describe("sesión de reparto", () => {
+  it("dura 3 horas y la actividad no la extiende", () => {
+    expect(panelSessionPolicy("REPARTIDOR")).toEqual({ limitMs: 3 * 3_600_000, renewOnActivity: false })
+    expect(panelSessionPolicy("OPERADOR")).toEqual({ limitMs: PANEL_IDLE_LIMIT_MS, renewOnActivity: true })
+    expect(panelSessionPolicy("ADMINISTRADORA")).toEqual({ limitMs: PANEL_IDLE_LIMIT_MS, renewOnActivity: true })
+  })
+
+  it("avisa 2 minutos antes de las 3 horas", () => {
+    const phase = (ms: number) => idleStatus(T0, T0 + ms, DELIVERY_SESSION_MS).phase
+    expect(phase(60 * 60_000)).toBe("active")
+    expect(phase(DELIVERY_SESSION_MS - PANEL_IDLE_WARNING_MS)).toBe("warning")
+    expect(phase(DELIVERY_SESSION_MS)).toBe("expired")
   })
 })
 

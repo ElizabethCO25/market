@@ -1,21 +1,38 @@
-/** Cierre por inactividad del panel: tiempos y cálculo de la fase (activa, por vencer, vencida). Ver decisión 0013. */
+/** Vencimiento de la sesión del panel: tiempos por rol y fase (activa, por vencer, vencida). Ver decisiones 0013 y 0014. */
+
+import type { StaffRole } from "./staff-role"
 
 const MINUTE = 60_000
 
 /** Tiempo sin actividad tras el cual se cierra la sesión del panel. */
 export const PANEL_IDLE_LIMIT_MS = 10 * MINUTE
+/** Duración de la sesión de reparto: vence aunque se use, y se puede renovar desde el aviso. */
+export const DELIVERY_SESSION_MS = 3 * 60 * MINUTE
 /** Anticipación con la que se avisa antes del cierre. */
 export const PANEL_IDLE_WARNING_MS = 2 * MINUTE
 /** Cada cuánto se repite el sonido mientras el aviso sigue abierto. */
 export const PANEL_CHIME_EVERY_MS = 30_000
 
+export interface PanelSessionPolicy {
+  limitMs: number
+  /** true: el límite cuenta desde la última actividad. false: desde el ingreso o la última renovación. */
+  renewOnActivity: boolean
+}
+
+/** Regla de vencimiento de cada rol. */
+export function panelSessionPolicy(role: StaffRole): PanelSessionPolicy {
+  return role === "REPARTIDOR"
+    ? { limitMs: DELIVERY_SESSION_MS, renewOnActivity: false }
+    : { limitMs: PANEL_IDLE_LIMIT_MS, renewOnActivity: true }
+}
+
 export type IdlePhase = "active" | "warning" | "expired"
 
-/** Fase de la sesión según la última actividad. `remainingMs` nunca es negativo ni supera el límite. */
-export function idleStatus(lastActivityAt: number, now: number): { phase: IdlePhase; remainingMs: number } {
+/** Fase de la sesión según el inicio del conteo (última actividad o renovación). `remainingMs` nunca es negativo ni supera el límite. */
+export function idleStatus(lastActivityAt: number, now: number, limitMs = PANEL_IDLE_LIMIT_MS): { phase: IdlePhase; remainingMs: number } {
   // Si el reloj del equipo retrocede, la última actividad queda "en el futuro": se trata como recién ocurrida.
   const idle = Math.max(0, now - lastActivityAt)
-  const remainingMs = Math.max(0, PANEL_IDLE_LIMIT_MS - idle)
+  const remainingMs = Math.max(0, limitMs - idle)
   if (remainingMs === 0) return { phase: "expired", remainingMs }
   return { phase: remainingMs <= PANEL_IDLE_WARNING_MS ? "warning" : "active", remainingMs }
 }

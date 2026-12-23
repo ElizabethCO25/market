@@ -1,6 +1,7 @@
 # 0008 · Acceso del personal: roles y MFA
 
 - **Fecha:** 17/12/2026
+- **Actualización (23/12/2026):** la decisión 0014 agrega el rol `REPARTIDOR` y la 0013 el cierre automático de la sesión.
 - **Contexto:** el panel interno maneja pagos, precios, datos personales y reclamos. El alcance pide "login de personal con MFA" y separar operación de administración. Clientes y personal comparten Supabase Auth.
 - **Opciones:**
   1. Un segundo proveedor de identidad solo para el personal.

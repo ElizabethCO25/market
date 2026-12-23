@@ -9,6 +9,7 @@
 - **Decisión:** opción 2. Cierre a los **10 minutos** sin actividad y aviso **2 minutos** antes, con sonido (tiempo elegido por Elizabeth), para Operación y Administración. Los tiempos están en `src/domain/panel-session.ts` y el diálogo en `src/components/panel/session-guard.tsx`.
 - **Justificación:** cubre el riesgo real (equipo desatendido) sin costo y sin afectar la tienda. La opción 3 agrega escrituras en cada petición y puede dejar fuera a alguien con la hora del equipo mal configurada.
 - **Impacto:**
+  - El rol Repartidor tiene otra regla: 3 horas desde el ingreso (decisión 0014).
   - Cuenta como actividad mover o pulsar el mouse, tocar la pantalla, usar la rueda o el teclado, en cualquier pestaña del panel. Con el aviso abierto hay que elegir: "Continuar" (renueva la sesión) o "Cerrar sesión ahora".
   - El sonido (`src/lib/chime.ts`) se repite cada 30 segundos mientras el aviso está abierto. Los navegadores bloquean el audio hasta el primer clic o tecla en la página; en ese caso el aviso se muestra igual, sin sonido. Con la pestaña en segundo plano, el navegador puede retrasar el aviso hasta un minuto.
   - Si el equipo se suspende o se cierra el navegador más de 10 minutos, la sesión se cierra al volver a abrir el panel. La pantalla puede verse un instante antes del cierre.

@@ -33,4 +33,6 @@ políticas de escritura: solo el servidor sube con la clave secreta.
 `init`, `bloque2_pedido_fijo_reclamos`, `rls`, `reglas_negocio`, `bloque3_ruta`, `storage_productos`
 (registradas en `_prisma_migrations`). Las siguientes se aplican con `prisma migrate deploy` (ver `despliegue.md`).
 
+**Pendiente de aplicar en remoto:** `20261223180000_rol_repartidor` (agrega `REPARTIDOR` al enum `Role`), antes de publicar el rol.
+
 Desarrollo local: `npx supabase start` replica esta configuración (`supabase/config.jsonc`).

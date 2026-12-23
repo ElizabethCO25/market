@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * Cierre por inactividad del panel: avisa con un diálogo y un sonido antes de cerrar la sesión y la cierra al vencer.
- * La última actividad se comparte entre pestañas por localStorage. Ver decisión 0013.
+ * Vencimiento de la sesión del panel (por inactividad o por tiempo, según el rol): avisa con un diálogo y un sonido antes de cerrar la sesión y la cierra al vencer.
+ * La última actividad se comparte entre pestañas por localStorage. Ver decisiones 0013 y 0014.
  */
 
 import { isAuthRetryableFetchError } from "@supabase/supabase-js"
@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { chimeSlot, formatCountdown, idleStatus, parseActivity, sessionIdFromToken, type ActivityRecord } from "@/domain/panel-session"
+import { chimeSlot, formatCountdown, idleStatus, parseActivity, sessionIdFromToken, type ActivityRecord, type PanelSessionPolicy } from "@/domain/panel-session"
 import { playChime, unlockChime } from "@/lib/chime"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 
@@ -55,7 +55,7 @@ function claimChime(turn: string): boolean {
 }
 
 /** Cierra la sesión solo en este navegador y vuelve al ingreso con una carga completa, sin datos del panel en memoria. */
-async function leave(reason?: "inactividad") {
+async function leave(reason?: "inactividad" | "tiempo") {
   try {
     await getSupabaseBrowserClient().auth.signOut({ scope: "local" })
   } finally {
@@ -63,7 +63,7 @@ async function leave(reason?: "inactividad") {
   }
 }
 
-export function PanelSessionGuard() {
+export function PanelSessionGuard({ limitMs, renewOnActivity }: PanelSessionPolicy) {
   /** Milisegundos restantes mientras el aviso está abierto; null si no hay aviso. */
   const [remaining, setRemaining] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -79,10 +79,10 @@ export function PanelSessionGuard() {
       if (!activity.current || leaving.current) return null
       const shared = readStored()
       if (shared && shared.at > activity.current.at) activity.current = shared
-      const { phase, remainingMs } = idleStatus(activity.current.at, Date.now())
+      const { phase, remainingMs } = idleStatus(activity.current.at, Date.now(), limitMs)
       if (phase === "expired") {
         leaving.current = true
-        void leave("inactividad")
+        void leave(renewOnActivity ? "inactividad" : "tiempo")
       }
       if (phase === "warning") {
         const turn = `${activity.current.at}-${chimeSlot(remainingMs)}`
@@ -94,7 +94,7 @@ export function PanelSessionGuard() {
     }
 
     const onActivity = () => {
-      if (!activity.current || Date.now() - activity.current.at < WRITE_EVERY_MS) return
+      if (!renewOnActivity || !activity.current || Date.now() - activity.current.at < WRITE_EVERY_MS) return
       // Con el aviso abierto (o ya vencida, p. ej. al despertar el equipo) mover el mouse no renueva: hay que elegir.
       if (check() !== "active") return
       activity.current = { ...activity.current, at: Date.now() }
@@ -126,7 +126,7 @@ export function PanelSessionGuard() {
       window.removeEventListener("keydown", unlockChime, { capture: true })
       for (const type of ACTIVITY_EVENTS) window.removeEventListener(type, onActivity, { capture: true })
     }
-  }, [])
+  }, [limitMs, renewOnActivity])
 
   const stay = async () => {
     if (!activity.current || leaving.current) return
@@ -147,7 +147,9 @@ export function PanelSessionGuard() {
         <AlertDialogHeader>
           <AlertDialogTitle>Tu sesión está por finalizar</AlertDialogTitle>
           <AlertDialogDescription>
-            Por seguridad, cerraremos tu sesión por inactividad. Si tienes cambios sin guardar, elige Continuar.
+            {renewOnActivity
+              ? "Por seguridad, cerraremos tu sesión por inactividad. Si tienes cambios sin guardar, elige Continuar."
+              : `Por seguridad, tu sesión vence cada ${limitMs / 3_600_000} horas. Elige Continuar para seguir con el reparto.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <p role="timer" aria-label="Tiempo restante" className="text-center text-[40px] leading-none font-semibold text-primary tabular-nums">
