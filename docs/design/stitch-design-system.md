@@ -203,6 +203,11 @@ motion:
 
 ## Components
 
+### Listas largas del panel
+Una lista que crece con los datos no debe alargar la página. Se resuelve de dos formas, combinables:
+- **Desplazamiento propio:** `ScrollList` (`src/components/panel/scroll-list.tsx`), con un alto máximo de dos tercios de la pantalla y barra fina en verde suave (`scrollbar-soft`). Los totales y botones quedan fuera de la zona que se desplaza.
+- **Plegado:** cada elemento muestra solo su resumen y se abre al tocarlo (Checklist de armado).
+
 Component implementations live as individual HTML sticker sheet files in
 `components/`. Each file contains the canonical, styled HTML components with
 `<!-- COMPONENT: name -->` comment markers. Read each file before use.
@@ -212,3 +217,5 @@ Component implementations live as individual HTML sticker sheet files in
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Searchbar** → `@components/searchbar.html` — `searchbar-standard`, `searchbar-with-suggestions`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+- **Campos** → `src/components/ui/field-style.ts` (estilo único de Input, Textarea y Select; `lg` 48 px en tienda, `compact` 44 px en panel).
+- **Combo box** → `src/components/ui/select.tsx` — `field` (formularios), `pill` (filtros). No viene de Stitch; medidas y reglas en la decisión 0015.

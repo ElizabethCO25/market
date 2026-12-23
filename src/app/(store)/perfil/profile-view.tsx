@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { whatsappUrl } from "@/config/brand"
 import { formatPEN } from "@/domain/money"
@@ -296,19 +297,14 @@ function AddressesSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (
               <Input {...describedBy("a-label")} placeholder="Casa, oficina…" value={editing.label} onChange={(e) => setEditing({ ...editing, label: e.target.value })} />
             </Field>
             <Field id="a-district" label="Distrito">
-              <select
+              <Select
                 {...describedBy("a-district")}
-                className="h-12 rounded-lg border border-input bg-card px-4 text-base"
+                size="lg"
+                placeholder="Elige tu distrito"
                 value={editing.districtSlug}
-                onChange={(e) => setEditing({ ...editing, districtSlug: e.target.value })}
-              >
-                <option value="">Elige tu distrito</option>
-                {settings.districts.map((d) => (
-                  <option key={d.slug} value={d.slug}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setEditing({ ...editing, districtSlug: v })}
+                options={settings.districts.map((d) => ({ value: d.slug, label: d.name }))}
+              />
             </Field>
             <Field id="a-line" label="Dirección">
               <Input {...describedBy("a-line")} autoComplete="street-address" placeholder="Calle, número y departamento" value={editing.line1} onChange={(e) => setEditing({ ...editing, line1: e.target.value })} />

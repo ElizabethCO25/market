@@ -2,12 +2,12 @@
 
 import "server-only"
 import { redirect } from "next/navigation"
-import type { Role } from "@/generated/prisma/client"
+import { roleAtLeast, staffHome, type StaffRole } from "@/domain/staff-role"
 import { getSupabaseServerClient } from "@/lib/supabase/server"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getDb, isDemoMode } from "./db"
 
-export type StaffRole = Exclude<Role, "CLIENTE">
+export { ROLE_LABEL, type StaffRole } from "@/domain/staff-role"
 
 export interface Staff {
   id: string
@@ -30,11 +30,6 @@ export class StaffAuthError extends Error {
     super(message)
   }
 }
-
-const RANK: Record<StaffRole, number> = { OPERADOR: 1, ADMINISTRADORA: 2 }
-
-/** Etiqueta visible del rol. */
-export const ROLE_LABEL: Record<StaffRole, string> = { OPERADOR: "Operación", ADMINISTRADORA: "Administración" }
 
 /**
  * Lee la sesión de Supabase y el rol en `perfiles`.
@@ -59,18 +54,18 @@ export async function getStaffSession(): Promise<StaffSessionState> {
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
   if (aal?.currentLevel === "aal2") return { step: "ready", staff }
   if (aal?.nextLevel === "aal2") return { step: "mfa-verify", staff }
-  // Sin factor inscrito: obligatorio para administración, opcional para operación.
+  // Sin factor inscrito: obligatorio para administración, opcional para operación y reparto.
   if (staff.role === "ADMINISTRADORA") return { step: "mfa-enroll", staff }
   return { step: "ready", staff }
 }
 
-/** Para páginas del panel: redirige al ingreso si falta sesión, MFA o permisos. */
+/** Para páginas del panel (por omisión, desde Operación): redirige al ingreso si falta sesión, MFA o permisos. */
 export async function requireStaffPage(min: StaffRole = "OPERADOR"): Promise<Staff> {
   const state = await getStaffSession()
   if (state.step === "login") redirect("/panel/ingresar")
   if (state.step === "forbidden") redirect("/panel/ingresar?error=permiso")
   if (state.step !== "ready") redirect("/panel/ingresar")
-  if (RANK[state.staff.role] < RANK[min]) redirect("/panel/pedidos?error=permiso")
+  if (!roleAtLeast(state.staff.role, min)) redirect(staffHome(state.staff.role))
   return state.staff
 }
 
@@ -78,11 +73,11 @@ export async function requireStaffPage(min: StaffRole = "OPERADOR"): Promise<Sta
 export async function requireStaff(min: StaffRole = "OPERADOR"): Promise<Staff> {
   const state = await getStaffSession()
   if (state.step !== "ready") throw new StaffAuthError("Tu sesión del panel expiró. Vuelve a ingresar.")
-  if (RANK[state.staff.role] < RANK[min]) throw new StaffAuthError()
+  if (!roleAtLeast(state.staff.role, min)) throw new StaffAuthError()
   return state.staff
 }
 
 /** true si la persona tiene al menos el rol pedido (ADMINISTRADORA incluye OPERADOR). */
 export function hasRole(staff: Staff, min: StaffRole): boolean {
-  return RANK[staff.role] >= RANK[min]
+  return roleAtLeast(staff.role, min)
 }

@@ -8,11 +8,16 @@
 import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
 import { parseSoles } from "@/domain/money"
+import { ROUTE_STATUSES } from "@/domain/delivery-summary"
+import { allLinesChecked, isPackable } from "@/domain/packing"
+import { hasManualOrder, moveStop } from "@/domain/route-plan"
 import { dbDateFromKey } from "@/domain/schedule"
 import { DEFAULT_SETTINGS, type StoreSettings } from "@/domain/settings"
+import { STAFF_ROLES } from "@/domain/staff-role"
 import type { ActionResult } from "@/features/types"
 import type { Prisma } from "@/generated/prisma/client"
 import { getSupabaseAdminClient, PRODUCT_BUCKET } from "@/lib/supabase/admin"
+import { sortRoute } from "../admin/route"
 import { AdminError, adminRun, audit } from "../admin/run"
 import { generateStandingOrders, type StandingRunResult } from "../admin/standing"
 import { getDb } from "../db"
@@ -20,6 +25,8 @@ import type { Staff } from "../staff"
 import { sendEmail } from "../email"
 import { notifyIncidentResolved } from "../notifications"
 import { loadStoreSettings, SETTINGS_TAG } from "../settings"
+import { findStaffAccount } from "../staff-account"
+import { ensureProfile } from "../viewer"
 
 function money(value: string, label: string, allowZero = false): number {
   try {
@@ -61,40 +68,63 @@ export async function generateStandingOrdersAction(): Promise<ActionResult<Stand
 
 /* ───────────── Ruta del domingo y lista de compra ───────────── */
 
-const moveSchema = z.object({ fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), orderId: z.uuid(), direction: z.enum(["up", "down"]) })
+const fechaSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const moveSchema = z.object({ fecha: fechaSchema, orderId: z.uuid(), position: z.number().int().min(1).max(1000) })
 
-/** Reordena una parada de la ruta. La primera vez numera todas por distrito y hora de registro. */
+/** Lleva una parada a otra posición. Desde ese momento la ruta queda en orden manual y se numeran todas las paradas. */
 export async function moveRouteStopAction(input: z.input<typeof moveSchema>): Promise<ActionResult> {
   return adminRun("OPERADOR", async (staff) => {
     const data = moveSchema.parse(input)
     await getDb().$transaction(async (tx) => {
       const orders = await tx.order.findMany({
-        where: { deliveryDate: dbDateFromKey(data.fecha), status: { notIn: ["CANCELADO", "RECIBIDO"] } },
-        orderBy: [{ routeOrder: { sort: "asc", nulls: "last" } }, { districtSlug: "asc" }, { createdAt: "asc" }],
-        select: { id: true, code: true },
+        where: { deliveryDate: dbDateFromKey(data.fecha), status: { in: [...ROUTE_STATUSES] } },
+        select: { id: true, code: true, districtSlug: true, addressLine: true, routeOrder: true, createdAt: true },
       })
-      const idx = orders.findIndex((o) => o.id === data.orderId)
-      if (idx < 0) throw new AdminError("El pedido no está en la ruta de esa fecha.")
-      const swap = data.direction === "up" ? idx - 1 : idx + 1
-      if (swap < 0 || swap >= orders.length) return
-      ;[orders[idx], orders[swap]] = [orders[swap], orders[idx]]
-      for (const [i, o] of orders.entries()) await tx.order.update({ where: { id: o.id }, data: { routeOrder: i + 1 } })
-      await audit(tx, staff, "ruta.ordenar", "pedido", data.orderId, null, { codigo: orders[swap].code, posicion: swap + 1 })
+      const route = sortRoute(orders)
+      const from = route.findIndex((o) => o.id === data.orderId) + 1
+      if (from === 0) throw new AdminError("El pedido no está en la ruta de esa fecha.")
+      const to = Math.min(data.position, route.length)
+      if (to === from) return
+      for (const [i, o] of moveStop(route, from, to).entries()) {
+        if (o.routeOrder !== i + 1) await tx.order.update({ where: { id: o.id }, data: { routeOrder: i + 1 } })
+      }
+      await audit(tx, staff, "ruta.ordenar", "pedido", data.orderId, { posicion: from }, { codigo: route[from - 1]!.code, posicion: to })
     })
     refresh()
     return { ok: true, data: null }
   })
 }
 
-/** Checklist de armado del sábado. */
-export async function togglePackedAction(orderId: string): Promise<ActionResult> {
+/** Descarta el orden manual de una fecha: la ruta vuelve al orden automático. */
+export async function resetRouteOrderAction(fecha: string): Promise<ActionResult> {
   return adminRun("OPERADOR", async (staff) => {
-    const id = z.uuid().parse(orderId)
+    const key = fechaSchema.parse(fecha)
     await getDb().$transaction(async (tx) => {
-      const order = await tx.order.findUnique({ where: { id }, select: { packedAt: true, code: true } })
+      const where = { deliveryDate: dbDateFromKey(key) }
+      const orders = await tx.order.findMany({ where: { ...where, routeOrder: { not: null } }, select: { code: true, routeOrder: true }, orderBy: { routeOrder: "asc" } })
+      if (!hasManualOrder(orders)) return
+      await tx.order.updateMany({ where, data: { routeOrder: null } })
+      await audit(tx, staff, "ruta.automatica", "pedido", null, { orden: orders.map((o) => o.code) }, { fecha: key })
+    })
+    refresh()
+    return { ok: true, data: null }
+  })
+}
+
+const packedSchema = z.object({ orderId: z.uuid(), packed: z.boolean(), checkedLineIds: z.array(z.uuid()).max(300) })
+
+/** Marca un pedido como armado (exige haber verificado todos sus productos) o lo devuelve a "Por armar". */
+export async function setPackedAction(input: z.input<typeof packedSchema>): Promise<ActionResult> {
+  return adminRun("OPERADOR", async (staff) => {
+    const { orderId: id, packed, checkedLineIds } = packedSchema.parse(input)
+    await getDb().$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { id }, select: { packedAt: true, code: true, status: true, lines: { select: { id: true } } } })
       if (!order) throw new AdminError("No encontramos el pedido.")
-      await tx.order.update({ where: { id }, data: { packedAt: order.packedAt ? null : new Date() } })
-      await audit(tx, staff, "pedido.armado", "pedido", id, { armado: !!order.packedAt }, { armado: !order.packedAt, codigo: order.code })
+      if (!isPackable(order.status)) throw new AdminError("El pedido ya salió o fue cancelado: no se puede cambiar su armado.")
+      if ((order.packedAt !== null) === packed) return
+      if (packed && !allLinesChecked(order.lines.map((l) => l.id), checkedLineIds)) throw new AdminError("Verifica todos los productos antes de marcarlo como armado.")
+      await tx.order.update({ where: { id }, data: { packedAt: packed ? new Date() : null } })
+      await audit(tx, staff, "pedido.armado", "pedido", id, { armado: !packed }, { armado: packed, codigo: order.code })
     })
     refresh()
     return { ok: true, data: null }
@@ -115,6 +145,8 @@ export async function saveShoppingNoteAction(input: z.input<typeof notesSchema>)
       else delete notes[data.productId]
       await tx.setting.upsert({ where: { key }, create: { key, value: notes, updatedById: staff.id }, update: { value: notes, updatedById: staff.id } })
     })
+    // El mensaje de WhatsApp de la pantalla incluye las notas.
+    refresh()
     return { ok: true, data: null }
   })
 }
@@ -215,17 +247,26 @@ export async function resetLoginImageAction(): Promise<ActionResult> {
   })
 }
 
-const staffSchema = z.object({ email: z.email("Correo inválido.").trim().toLowerCase(), role: z.enum(["OPERADOR", "ADMINISTRADORA"]) })
+const staffSchema = z.object({ email: z.email("Correo inválido.").trim().toLowerCase(), role: z.enum(STAFF_ROLES) })
 
-/** Da acceso al panel a una cuenta existente (la persona debe haberse registrado antes). */
+/**
+ * Da acceso al panel a una cuenta existente (la persona debe haberse registrado antes).
+ * La cuenta se busca por el correo con el que se ingresa (Supabase Auth), no por la copia en `perfiles`:
+ * si difieren, el rol quedaría en una cuenta distinta de la que entra al panel.
+ */
 export async function grantStaffAction(input: z.input<typeof staffSchema>): Promise<ActionResult> {
   return adminRun("ADMINISTRADORA", async (staff) => {
     const parsed = staffSchema.safeParse(input)
     if (!parsed.success) throw new AdminError(parsed.error.issues[0]?.message ?? "Revisa los datos.")
     const { email, role } = parsed.data
+    const account = await findStaffAccount(getDb(), email)
+    if (!account.ok) throw new AdminError(account.error)
+    // Evita que la única administradora se quite el acceso al asignarse otro rol.
+    if (account.user.id === staff.id) throw new AdminError("No puedes cambiar tu propio rol.")
+    // Quien confirmó su correo pero aún no abrió la tienda no tiene perfil: se crea aquí.
+    await ensureProfile(account.user)
     await getDb().$transaction(async (tx) => {
-      const profile = await tx.profile.findUnique({ where: { email } })
-      if (!profile) throw new AdminError("No existe una cuenta con ese correo. Pide a la persona que se registre en la tienda primero.")
+      const profile = await tx.profile.findUniqueOrThrow({ where: { id: account.user.id } })
       await tx.profile.update({ where: { id: profile.id }, data: { role, isActive: true } })
       await audit(tx, staff, "personal.rol", "perfil", profile.id, { rol: profile.role, activo: profile.isActive }, { rol: role, activo: true, correo: email })
     })

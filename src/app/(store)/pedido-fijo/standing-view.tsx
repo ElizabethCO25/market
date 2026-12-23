@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
+import { Select } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { whatsappUrl } from "@/config/brand"
 import { formatPEN } from "@/domain/money"
@@ -279,19 +280,14 @@ function StandingEditor({ viewer, standing, addresses }: { viewer: Viewer; stand
                   </div>
                 )}
                 <Field id="so-district" label="Distrito">
-                  <select
-                    {...describedBy("so-district")}
-                    className="h-12 rounded-lg border border-input bg-card px-4 text-base"
-                    value={address.districtSlug}
-                    onChange={(e) => setAddress((a) => ({ ...a, districtSlug: e.target.value }))}
-                  >
-                    <option value="">Elige tu distrito</option>
-                    {settings.districts.map((d) => (
-                      <option key={d.slug} value={d.slug}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                {...describedBy("so-district")}
+                size="lg"
+                placeholder="Elige tu distrito"
+                value={address.districtSlug}
+                onValueChange={(v) => setAddress((a) => ({ ...a, districtSlug: v }))}
+                options={settings.districts.map((d) => ({ value: d.slug, label: d.name }))}
+              />
                 </Field>
                 <Field id="so-line" label="Dirección">
                   <Input {...describedBy("so-line")} value={address.addressLine} placeholder="Calle, número y departamento" onChange={(e) => setAddress((a) => ({ ...a, addressLine: e.target.value }))} />

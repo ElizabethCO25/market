@@ -18,9 +18,16 @@ import { panelStepAction, type PanelStep } from "@/server/actions/admin-session"
 
 type Enroll = { factorId: string; qr: string; secret: string }
 
+/** Motivos del cierre automático que llegan en `?motivo=`. */
+const CLOSED_REASON: Record<string, string | undefined> = {
+  inactividad: "Cerramos tu sesión por inactividad.",
+  tiempo: "Tu sesión de reparto venció.",
+}
+
 export function PanelLogin() {
   const router = useRouter()
   const params = useSearchParams()
+  const closedReason = CLOSED_REASON[params.get("motivo") ?? ""]
   const [step, setStep] = useState<PanelStep | "checking">(isSupabaseConfigured ? "checking" : "login")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -47,7 +54,12 @@ export function PanelLogin() {
   useEffect(() => {
     if (!isSupabaseConfigured) return
     // La sesión puede existir de una visita anterior: se consulta el paso pendiente al montar.
-    queueMicrotask(advance)
+    // Tras un cierre automático se asegura la salida (pudo fallar por un corte de red) y se pide ingresar.
+    queueMicrotask(async () => {
+      if (!closedReason) return advance()
+      await getSupabaseBrowserClient().auth.signOut({ scope: "local" })
+      setStep("login")
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -92,6 +104,11 @@ export function PanelLogin() {
       </div>
 
       {error && <FormAlert className="mb-4">{error}</FormAlert>}
+      {closedReason && step === "login" && !error && (
+        <p role="status" className="mb-4 rounded-xl bg-muted px-4 py-3 text-center text-body-sm text-foreground">
+          {closedReason} Vuelve a ingresar para continuar.
+        </p>
+      )}
       {!isSupabaseConfigured && (
         <FormAlert className="mb-4">El panel necesita Supabase configurado. Esta vista previa no tiene servidor.</FormAlert>
       )}

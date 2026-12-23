@@ -28,31 +28,45 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 | Invitar amigos (código único, S/ 15 para ambos) | `/invitar` |
 | Mi perfil: datos, direcciones, saldo a favor, eliminación de datos | `/perfil` |
 
-## 3. Operación (rol OPERADOR)
+## 3. Reparto (rol REPARTIDOR)
+
+| Funcionalidad | Ruta |
+|---|---|
+| Repartos del día en orden de ruta: dirección, contacto (llamar, WhatsApp) y saldo por cobrar | `/panel/repartos` |
+| Salir a entregar; cobrar el saldo y marcar entregado en un paso | `/panel/repartos` |
+| Sesión de 3 horas con aviso y sonido 2 min antes | `/panel/repartos` |
+
+## 4. Operación (rol OPERADOR)
 
 | Funcionalidad | Ruta |
 |---|---|
 | Tablero de pedidos por fecha de entrega, estado, distrito y búsqueda; detalle lateral | `/panel/pedidos` |
 | Confirmar adelanto, cambiar estado, cancelar con motivo, registrar saldo/devolución, total final, WhatsApp al cliente | `/panel/pedidos` |
+| Aviso y cierre de sesión por inactividad (10 min, aviso con sonido 2 min antes) | todo `/panel` |
 | Pedidos fijos: listado y pausa | `/panel/pedidos-fijos` |
 | Productos: edición rápida, ficha completa, promoción, foto, agotar/reactivar, alta de productos | `/panel/productos`, `/panel/productos/[id]`, `/panel/productos/nuevo` |
 | Carga masiva de precios con vista previa y reversión | `/panel/productos/importar` |
-| Lista de compra del sábado (consolidada, con notas de merma) y ruta del domingo (orden, armado, cobro) | `/panel/ruta` |
+| Lista de compra del sábado: consolidada con totales, notas de merma, exportación a Excel y envío por WhatsApp con casillas | `/panel/ruta`, `/panel/exportar/compra` |
+| Ruta del domingo: orden automático desde Jesús María, cambio manual de posición y cobro | `/panel/ruta` |
+| Checklist de armado: verificación por producto, avisos de datos y cantidades | `/panel/armado` |
+| Entregas por distrito (programadas y completadas) | `/panel/ruta` |
 | Incidencias: resolver con crédito, reembolso, reposición o rechazo | `/panel/incidencias` |
 
-## 4. Administración (rol ADMINISTRADORA, con MFA)
+## 5. Administración (rol ADMINISTRADORA, con MFA)
 
 Todo lo de Operación, más:
 
 | Funcionalidad | Ruta |
 |---|---|
 | Libro de reclamaciones: plazos, respuesta por correo, estados | `/panel/reclamos` |
+| Resumen en vivo de la entrega: programados, por salir, en ruta, completados y avance por distrito | `/panel/resumen` |
 | Reportes de la semana y exportación CSV de pedidos | `/panel/reportes`, `/panel/exportar` |
-| Configuración de reglas (mínimo, delivery, cierre, entrega, horario de atención) y personal | `/panel/configuracion` |
+| Configuración de reglas (mínimo, delivery, cierre, entrega, horario de atención) y foto de acceso | `/panel/configuracion` |
+| Usuarios del panel: dar o quitar acceso y rol (Repartidor, Operación o Administración) | `/panel/usuarios` |
 | Generar pedidos fijos a mano | `/panel/pedidos-fijos` |
 | Auditoría con filtros | `/panel/auditoria` |
 
-## 5. Procesos automáticos
+## 6. Procesos automáticos
 
 | Proceso | Cuándo | Dónde |
 |---|---|---|
@@ -61,5 +75,5 @@ Todo lo de Operación, más:
 | Correos (constancia de reclamo, respuesta, recuperación) | por evento | Resend / Supabase Auth |
 | Eventos de analítica GA4 (10 eventos) | por evento | `src/lib/analytics.ts` |
 
-## 6. Fuera del MVP
+## 7. Fuera del MVP
 Ver `docs/operations/recomendaciones-v2.md` (qué no se implementó y por qué, y la hoja de ruta V2).

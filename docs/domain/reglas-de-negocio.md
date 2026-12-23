@@ -45,32 +45,41 @@ Cambiar un valor = actualizar la fila `store` (panel de administración en el bl
 
 | Capa | Medida |
 |---|---|
-| Autenticación | Supabase Auth: correo + contraseña (mín. 8, verificación de correo) y Google. Recuperación con código de 6 dígitos. Sesión en cookies `httpOnly` refrescadas por `src/proxy.ts`. |
+| Autenticación | Supabase Auth: correo + contraseña (8 caracteres o más, con mayúscula, minúscula y número; verificación de correo) y Google. Recuperación con código de 6 dígitos. Sesión en cookies `httpOnly` refrescadas por `src/proxy.ts`. |
 | Autorización | Cada acción del servidor valida la sesión con `auth.getUser()` y filtra por `perfil_id` del usuario. Nunca se confía en ids enviados por el navegador. |
 | Validación | `zod` en cliente y servidor (`src/features/schemas.ts`); el servidor siempre revalida. |
 | Base de datos | **RLS activo en todas las tablas**. Sin políticas = nadie accede vía API pública. Lectura pública solo de catálogo, comunicados y textos legales; cada cliente solo puede leer sus propios datos. Las escrituras pasan exclusivamente por el servidor. |
 | Claves | En el navegador solo la clave **publicable/anon**. La conexión a Postgres y la `service_role` viven solo en variables del servidor. |
 | Abuso | Límite de frecuencia por usuario/IP en pedidos, incidencias, códigos y reclamos (`src/server/rate-limit.ts`). |
 | Auditoría | `auditoria` registra creación de pedidos, solicitudes de eliminación de datos y **toda acción del panel** (persona, antes y después). |
-| Personal | Roles `OPERADOR` / `ADMINISTRADORA`; MFA TOTP obligatorio para administración; cada acción revalida rol y MFA (`adminRun`). Ver decisión 0008. |
+| Personal | Roles `REPARTIDOR` / `OPERADOR` / `ADMINISTRADORA`, de menor a mayor alcance; MFA TOTP obligatorio para administración; cada acción revalida rol y MFA (`adminRun`). Ver decisiones 0008 y 0014. |
 | Datos personales (Ley 29733) | Consentimiento registrado al crear la cuenta; solicitud de eliminación desde el perfil. |
 
 ## Panel interno (bloque 3)
 
 | Acción | Rol mínimo | Regla |
 |---|---|---|
+| Ver repartos del día | Reparto | Solo pedidos `EN_PREPARACION`, `EN_CAMINO` o `ENTREGADO` de la fecha de reparto vigente. Tras la entrega se ocultan dirección y teléfono. |
+| Salir a entregar | Reparto | De `EN_PREPARACION` a `EN_CAMINO`, solo en la fecha vigente. |
+| Cobrar y entregar | Reparto | Registra un pago `SALDO` por el saldo completo, con el medio de pago, y pasa a `ENTREGADO` en la misma transacción. Si el saldo cambió, se rechaza. |
 | Confirmar adelanto | Operación | Solo desde `RECIBIDO`; registra un pago `ADELANTO` con método y referencia; pasa a `ADELANTO_CONFIRMADO`. |
 | Cambiar estado | Operación | Solo la transición siguiente permitida; bloqueo optimista (si otro lo cambió antes, se rechaza). Cancelar exige motivo y devuelve el saldo a favor usado. |
 | Registrar saldo / devolución | Operación | Pagos `SALDO` o `DEVOLUCION`; montos > 0. |
 | Total final tras pesar | Operación | Ajusta el total real; el saldo pendiente se recalcula. |
 | Precios y productos | Operación | Cada cambio guarda historial (`precios_diarios`), auditoría e invalida la caché del catálogo. Pedidos ya registrados no cambian. |
 | Carga masiva de precios | Operación | CSV validado antes de aplicar; todo o nada; máx. 500 filas; variaciones > 50 % se advierten. Reversión sin pisar cambios posteriores. |
-| Lista de compra y ruta | Operación | Solo pedidos con adelanto confirmado o posteriores para la fecha elegida. Orden de paradas > 0. |
+| Lista de compra y ruta | Operación | Solo pedidos con adelanto confirmado o posteriores para la fecha elegida (por omisión, la fecha de reparto vigente). |
+| Exportar o enviar la lista de compra | Operación | Siempre la lista completa, aunque haya filtros. La exportación a Excel queda auditada. No incluye datos de clientes. |
+| Orden de la ruta | Operación | Automático: distritos por el recorrido más corto desde Jesús María y, dentro de cada uno, por calle y número; fuera de zona al final. El orden manual manda y los pedidos nuevos se suman junto a su distrito. Ver decisión 0016. |
+| Marcar armado | Operación | Exige verificar todos los productos. Solo en `ADELANTO_CONFIRMADO` o `EN_PREPARACION`; lo que ya salió cuenta como armado. Los avisos de datos no bloquean. Ver decisión 0018. |
+| Ver resumen en vivo | Administración | Fecha de reparto vigente. Programado = adelanto confirmado o posterior; completado = `ENTREGADO`. Ver decisión 0017. |
 | Pausar pedido fijo | Operación | — |
 | Generar pedidos fijos | Administración (y cron) | Idempotente por pedido fijo y fecha; omite pausados, semana saltada, sin celular y bajo mínimo; excluye agotados. |
 | Resolver incidencia | Operación | Crédito (crea saldo a favor), reembolso (pendiente de transferencia), reposición, rechazo o revisión. |
 | Responder reclamo | Administración | Respuesta enviada por correo al consumidor; plazo legal de 30 días calendario. |
-| Configuración y personal | Administración | No se puede quitar a la última administradora ni a uno mismo. |
+| Configuración y personal | Administración | No se puede quitar a la última administradora ni a uno mismo, ni cambiar el propio rol. |
 | Exportar CSV | Administración | Queda auditado. |
 
 Límite de uso del panel: 120 acciones por minuto por persona.
+
+Cierre por inactividad del panel: 10 minutos, con aviso y sonido 2 minutos antes (`src/domain/panel-session.ts`). Reparto: 3 horas desde el ingreso, renovables desde el aviso.

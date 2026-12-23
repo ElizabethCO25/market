@@ -9,9 +9,11 @@ import { AuthShell } from "@/components/account/auth-shell"
 import { DemoNotice } from "@/components/account/demo-notice"
 import { describedBy, Field } from "@/components/forms/field"
 import { FormAlert } from "@/components/forms/form-alert"
+import { PasswordChecklist } from "@/components/forms/password-checklist"
 import { PasswordInput } from "@/components/forms/password-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { checkPassword } from "@/domain/password"
 import { useGateway, useResetSession } from "@/features/gateway/provider"
 
 type Step = "email" | "code" | "done"
@@ -85,7 +87,7 @@ export default function RecoverPage() {
             setError(null)
             setInfo(null)
             if (!/^\d{6}$/.test(code)) return setError("Ingresa el código de 6 dígitos.")
-            if (password.length < 8) return setError("La contraseña debe tener al menos 8 caracteres.")
+            if (!checkPassword(password).valid) return setError("Completa los requisitos de la contraseña.")
             if (password !== confirm) return setError("Las contraseñas no coinciden. Revísalas e intenta de nuevo.")
             setPending(true)
             const v = await gateway.verifyRecoveryCode(email, code)
@@ -137,7 +139,8 @@ export default function RecoverPage() {
             />
           </Field>
           <Field id="password" label="Nueva contraseña">
-            <PasswordInput id="password" autoComplete="new-password" placeholder="Mínimo 8 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput id="password" aria-describedby="password-rules" autoComplete="new-password" placeholder="Nueva contraseña" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordChecklist id="password-rules" password={password} />
           </Field>
           <Field id="confirm" label="Confirmar nueva contraseña">
             <PasswordInput id="confirm" autoComplete="new-password" placeholder="Repite tu nueva contraseña" value={confirm} onChange={(e) => setConfirm(e.target.value)} />

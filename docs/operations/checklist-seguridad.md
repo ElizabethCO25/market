@@ -3,9 +3,12 @@
 Estado al 17/12/2026. ✓ = implementado y verificado en código · ☐ = pendiente de configuración o decisión.
 
 ## Identidad y acceso
-- ✓ Supabase Auth con sesión en cookies httpOnly (`@supabase/ssr`); contraseñas mínimo 8 caracteres.
+- ✓ Supabase Auth con sesión en cookies httpOnly (`@supabase/ssr`); contraseñas de 8 caracteres o más con mayúscula, minúscula y número (`src/domain/password.ts`).
+- ☐ Exigir los mismos requisitos en el Dashboard de Supabase (*Password requirements*, ver `supabase.md`).
 - ✓ Roles en `perfiles.rol`, leídos siempre en el servidor; el navegador nunca decide permisos.
 - ✓ Panel con ingreso separado y MFA TOTP obligatorio para ADMINISTRADORA (`aal2`).
+- ✓ El panel cierra la sesión tras 10 min sin actividad, con aviso previo (control del navegador, decisión 0013). Reparto: 3 horas desde el ingreso.
+- ✓ Rol Repartidor con acceso mínimo: solo repartos del día, sin datos de contacto tras la entrega (decisión 0014).
 - ✓ Cada acción del panel revalida sesión, rol, nivel MFA y límite de uso (`adminRun`).
 - ✓ No se puede quitar a la última administradora ni auto-revocarse.
 - ☐ Activar TOTP en el Supabase remoto (*Authentication → Multi-Factor*).

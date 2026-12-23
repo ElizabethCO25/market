@@ -39,7 +39,7 @@ El cliente solo previsualiza con las mismas funciones de `src/domain`.
 - **Clientes:** `requireProfile()` en cada acción; todo se filtra por el `perfil_id` de la sesión.
 - **Personal:** `getStaffSession()` (`src/server/staff.ts`) devuelve el paso (`login`, `forbidden`, `mfa-enroll`, `mfa-verify`, `ready`).
   Las páginas usan `requireStaffPage()`; las acciones usan `adminRun(rolMinimo, fn)` (`src/server/admin/run.ts`), que
-  revalida rol y MFA, aplica límite de 120 acciones/min y convierte errores en mensajes claros. `audit()` escribe en `auditoria`.
+  revalida rol y MFA (roles jerárquicos en `src/domain/staff-role.ts`: Repartidor < Operación < Administración), aplica límite de 120 acciones/min y convierte errores en mensajes claros. `audit()` escribe en `auditoria`.
 - **Base:** RLS en todas las tablas; restricciones CHECK para reglas de dinero y formato.
 - **Web:** CSP y cabeceras en `next.config.ts` (decisión 0010).
 - Detalle: `docs/operations/checklist-seguridad.md` y decisión 0008.
@@ -53,7 +53,8 @@ El cliente solo previsualiza con las mismas funciones de `src/domain`.
   `documentos_legales`, `comunicados`, `contadores_pedido`.
 - `lineas_de_pedido` guarda el snapshot del producto y precio al crear el pedido.
 - `pedidos.clave_idempotencia` es única (pedidos del cliente y `fijo:{id}:{fecha}` para los generados).
-- `pedidos.orden_ruta` y `armado_en` sostienen la ruta del domingo.
+- `pedidos.orden_ruta` y `armado_en` sostienen la ruta del domingo. `orden_ruta` vacío = orden automático (`src/domain/route-plan.ts`, decisión 0016); Ruta y Repartos ordenan con `sortRoute` (`src/server/admin/route.ts`).
+- El resumen en vivo (`/panel/resumen`) consulta `/panel/resumen/datos` cada 5 s y solo recibe cantidades (decisión 0017).
 - `contadores_pedido` asigna el correlativo diario del código `P+YYMMDD-XXX` de forma atómica.
 - `saldos` es un libro mayor (referidos, incidencias, uso en pedidos, devoluciones); el saldo es la suma.
 - `eventos_pedido` es la línea de tiempo visible al cliente; `auditoria` es el registro interno con antes/después.

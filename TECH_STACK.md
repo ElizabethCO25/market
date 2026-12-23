@@ -23,6 +23,7 @@ Fijado el 17/12/2026. No actualizar majors sin una decisión registrada en `docs
 | Supabase local | supabase (CLI) | 3.7.0 |
 | Estado servidor (cliente) | @tanstack/react-query | 5.108.8 |
 | PDF (Libro de Reclamaciones) | pdf-lib | 1.17.1 |
+| Excel (lista de compra) | write-excel-file | 4.1.23 |
 | Correo | Resend (API HTTP, sin SDK) | — |
 | Deploy | Vercel (región `gru1`, Cron) | — |
 | Base de datos | Supabase PostgreSQL (`sa-east-1`) | 17 |

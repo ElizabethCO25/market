@@ -21,7 +21,10 @@ Términos del negocio y su nombre en el código, para que nuevos equipos hablen 
 | Reclamo / hoja | `Complaint`, `LR-AAAA-NNN` | Registro del Libro de Reclamaciones (Indecopi). Respuesta en 30 días calendario. |
 | Código de invitación | `referralCode` | Código personal `MKT-…`; S/ 15 para quien se registra y para quien invitó (tras el primer pedido). |
 | Lista de compra | `/panel/ruta` | Consolidado de productos a comprar el sábado (solo pedidos con adelanto). |
-| Ruta del domingo | `routeOrder`, `packedAt` | Orden de paradas del reparto y check de armado. |
+| Ruta del domingo | `routeOrder`, `packedAt` | Orden de paradas del reparto. `routeOrder` vacío = orden automático. `packedAt`: momento en que se marcó armado (`/panel/armado`). |
+| Pedido programado / completado | `ROUTE_STATUSES`, `ENTREGADO` | Programado: con adelanto confirmado o más avanzado. Completado: entregado. |
+| Repartidor | `REPARTIDOR` | Rol del panel que solo ve los repartos del día, cobra el saldo y marca la entrega (`/panel/repartos`). |
+| Fecha de reparto vigente | `currentDeliveryKey` | Hoy si es día de entrega; si no, el siguiente. Distinta de la "próxima entrega" para pedidos nuevos. |
 | Operación / Administración | `OPERADOR` / `ADMINISTRADORA` | Roles del panel. Administración requiere MFA y gestiona reglas, personal y reclamos. |
 | MFA / TOTP | Supabase Auth `aal2` | Segundo factor con código de 6 dígitos de una app autenticadora. |
 | Auditoría | `auditoria` | Registro interno de quién cambió qué, con antes y después. |
