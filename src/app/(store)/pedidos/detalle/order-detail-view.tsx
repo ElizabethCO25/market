@@ -1,6 +1,6 @@
 "use client"
 
-/** Detalle de un pedido del cliente: línea de tiempo, productos, pagos, cancelar y pedir lo mismo. */
+/** Detalle de un pedido del cliente: línea de tiempo, productos, pagos, cancelar, pedir lo mismo y convertirlo en pedido fijo. */
 
 import { CircleCheck, Headset, MapPin, MessageCircle, Repeat, Scale, TriangleAlert, Truck } from "lucide-react"
 import Link from "next/link"
@@ -9,6 +9,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { PageSkeleton, RequireAuth } from "@/components/account/require-auth"
 import { PageHeader } from "@/components/layout/page-header"
+import { ConvertToStandingButton } from "@/components/orders/convert-standing-button"
 import { lineQuantityText, minus, TotalRow } from "@/components/orders/order-parts"
 import { OrderTimeline, StatusBadge, statusMessage } from "@/components/orders/status"
 import {
@@ -139,9 +140,12 @@ function OrderDetail({ order }: { order: OrderDTO }) {
                 </li>
               ))}
             </ul>
-            <Button variant="ghost" className="self-start" onClick={() => repeat(order.lines)}>
-              <Repeat className="size-4" aria-hidden /> Pedir lo mismo
-            </Button>
+            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+              <Button onClick={() => repeat(order.lines)}>
+                <Repeat className="size-4" aria-hidden /> Pedir lo mismo
+              </Button>
+              <ConvertToStandingButton order={order} />
+            </div>
           </section>
 
           {canReport && (

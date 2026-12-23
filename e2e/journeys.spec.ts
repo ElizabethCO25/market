@@ -83,6 +83,26 @@ test("cliente registra su pedido y puede escribir por WhatsApp", async ({ page }
   await expect(wa).toHaveAttribute("href", new RegExp(`^https://wa\\.me/\\d+\\?text=.*${orderCode}`))
 })
 
+test("cliente convierte su pedido en pedido fijo", async ({ page }) => {
+  test.skip(!orderCode, "Necesita el pedido del recorrido de cliente")
+  await page.addInitScript(() => {
+    localStorage.setItem("market-preferences", JSON.stringify({ state: { districtSlug: "miraflores", welcomeSeen: true, sidebarOpen: true }, version: 1 }))
+  })
+  await page.goto("/ingresar")
+  await page.fill("#email", E2E_USERS.cliente.email)
+  await page.fill("#password", E2E_USERS.cliente.password)
+  await page.locator("form button[type=submit]").click()
+  await page.waitForURL((u) => !u.pathname.includes("ingresar"))
+
+  await page.goto(`/pedidos/detalle?codigo=${orderCode}`)
+  await expect(page.getByRole("button", { name: "Pedir lo mismo" })).toBeVisible()
+  const lines = await page.locator("section", { hasText: "Tu pedido (" }).locator("li").count()
+  await page.getByRole("button", { name: "Convertir en pedido fijo" }).click()
+  await page.waitForURL(/pedido-fijo/, { timeout: 20_000 })
+  await expect(page.getByRole("heading", { name: "Pedido fijo semanal" })).toBeVisible()
+  await expect(page.getByRole("button", { name: /^Quitar / })).toHaveCount(lines)
+})
+
 test("el registro marca en vivo los requisitos de la contraseña", async ({ page }) => {
   await page.goto("/registro")
   const rules = page.locator("#password-rules")

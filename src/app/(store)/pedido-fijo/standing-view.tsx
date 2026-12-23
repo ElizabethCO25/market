@@ -2,8 +2,8 @@
 
 /** Pedido fijo semanal del cliente: lista, pausar, saltar una semana, confirmar o eliminar. */
 
-import { CalendarOff, MapPin, MessageCircle, Plus, Search, ShoppingBasket, Trash2 } from "lucide-react"
-import { useMemo, useState } from "react"
+import { CalendarOff, Info, TrendingDown, TrendingUp, MapPin, MessageCircle, Plus, Search, ShoppingBasket, Trash2 } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { PageSkeleton, RequireAuth } from "@/components/account/require-auth"
 import { ProductImage } from "@/components/catalog/product-image"
@@ -60,6 +60,14 @@ function Loader({ viewer }: { viewer: Viewer }) {
   )
 }
 
+const LAST_SEEN_KEY = "market-standing-subtotal"
+/** Total de productos de la lista guardada la última vez que se abrió esta pantalla (solo en este navegador). */
+const readLastSeenSubtotal = () => {
+  const v = Number(window.localStorage.getItem(LAST_SEEN_KEY))
+  return Number.isFinite(v) && v > 0 ? v : null
+}
+const writeLastSeenSubtotal = (cents: number) => window.localStorage.setItem(LAST_SEEN_KEY, String(cents))
+
 const sameDay = (iso: string | null, d: Date) => !!iso && iso.slice(0, 10) === d.toISOString().slice(0, 10)
 
 function StandingEditor({ viewer, standing, addresses }: { viewer: Viewer; standing: StandingOrderDTO | null; addresses: AddressDTO[] }) {
@@ -79,6 +87,14 @@ function StandingEditor({ viewer, standing, addresses }: { viewer: Viewer; stand
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pending, setPending] = useState(false)
   const estimate = useStandingEstimate(items, address.districtSlug)
+  // Aviso de cambio de precios: se compara el total de la lista guardada con el de la última visita a esta pantalla.
+  const saved = useStandingEstimate(standing?.items ?? [], standing?.districtSlug ?? null)
+  const savedSubtotal = standing ? saved.totals.subtotalCents : null
+  const [lastSeenSubtotal] = useState(() => readLastSeenSubtotal())
+  useEffect(() => {
+    if (savedSubtotal !== null && savedSubtotal > 0) writeLastSeenSubtotal(savedSubtotal)
+  }, [savedSubtotal])
+  const priceChange = savedSubtotal !== null && lastSeenSubtotal !== null && savedSubtotal > 0 && savedSubtotal !== lastSeenSubtotal ? savedSubtotal - lastSeenSubtotal : 0
   const next = nextDeliveryDate(now, settings)
   const cutoff = nextCutoff(now, settings)
   const skipped = sameDay(standing?.skipDate ?? null, next)
@@ -185,6 +201,16 @@ function StandingEditor({ viewer, standing, addresses }: { viewer: Viewer; stand
             </section>
           )}
 
+          {priceChange !== 0 && (
+            <section role="status" className="flex gap-3 rounded-xl bg-kraft/50 p-4 text-body-md">
+              {priceChange > 0 ? <TrendingUp className="mt-0.5 size-5 shrink-0" aria-hidden /> : <TrendingDown className="mt-0.5 size-5 shrink-0" aria-hidden />}
+              <p>
+                <strong>Los precios cambiaron.</strong> Los productos de tu lista {priceChange > 0 ? "subieron" : "bajaron"}{" "}
+                {formatPEN(Math.abs(priceChange))} desde tu última visita: ahora suman {formatPEN(savedSubtotal ?? 0)}.
+              </p>
+            </section>
+          )}
+
           <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-card">
             <div className="flex items-center justify-between">
               <h2 className="text-title-md">
@@ -194,6 +220,13 @@ function StandingEditor({ viewer, standing, addresses }: { viewer: Viewer; stand
                 <Plus className="size-4" aria-hidden /> Agregar
               </Button>
             </div>
+            <p className="flex gap-2 rounded-lg bg-muted/60 p-3 text-body-sm text-muted-foreground">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                Los precios de frutas y verduras pueden variar de un pedido a otro. Cada semana se aplican los precios vigentes; si
+                cambian, te lo avisamos aquí, en esta pantalla, junto con el nuevo total estimado.
+              </span>
+            </p>
             {items.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-6 text-center">
                 <ShoppingBasket className="size-8 text-muted-foreground" aria-hidden />
