@@ -44,4 +44,4 @@ El catálogo real se versiona en `prisma/data/catalogo.ts` y las fotos en `publi
 3. Subir → revisar la vista previa (errores en rojo, variaciones > 50 % en ámbar). 4. Aplicar. 5. Si algo salió mal: **Revertir** en el historial.
 
 ## Usuarios
-Menú **Usuarios** (`/panel/usuarios`, solo Administración): dar o quitar rol de Operación o Administración a una cuenta que ya exista en la tienda.
+Menú **Usuarios** (`/panel/usuarios`, solo Administración): dar o quitar rol de Operación o Administración a una cuenta que ya exista en la tienda y tenga el correo confirmado. El rol se asigna a la cuenta que ingresa con ese correo. No edites correos a mano en la tabla `perfiles` de Supabase: no cambia el correo de ingreso y el panel rechazará dar acceso hasta corregirlo.

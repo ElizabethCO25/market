@@ -20,6 +20,8 @@ import type { Staff } from "../staff"
 import { sendEmail } from "../email"
 import { notifyIncidentResolved } from "../notifications"
 import { loadStoreSettings, SETTINGS_TAG } from "../settings"
+import { findStaffAccount } from "../staff-account"
+import { ensureProfile } from "../viewer"
 
 function money(value: string, label: string, allowZero = false): number {
   try {
@@ -217,15 +219,22 @@ export async function resetLoginImageAction(): Promise<ActionResult> {
 
 const staffSchema = z.object({ email: z.email("Correo inválido.").trim().toLowerCase(), role: z.enum(["OPERADOR", "ADMINISTRADORA"]) })
 
-/** Da acceso al panel a una cuenta existente (la persona debe haberse registrado antes). */
+/**
+ * Da acceso al panel a una cuenta existente (la persona debe haberse registrado antes).
+ * La cuenta se busca por el correo con el que se ingresa (Supabase Auth), no por la copia en `perfiles`:
+ * si difieren, el rol quedaría en una cuenta distinta de la que entra al panel.
+ */
 export async function grantStaffAction(input: z.input<typeof staffSchema>): Promise<ActionResult> {
   return adminRun("ADMINISTRADORA", async (staff) => {
     const parsed = staffSchema.safeParse(input)
     if (!parsed.success) throw new AdminError(parsed.error.issues[0]?.message ?? "Revisa los datos.")
     const { email, role } = parsed.data
+    const account = await findStaffAccount(getDb(), email)
+    if (!account.ok) throw new AdminError(account.error)
+    // Quien confirmó su correo pero aún no abrió la tienda no tiene perfil: se crea aquí.
+    await ensureProfile(account.user)
     await getDb().$transaction(async (tx) => {
-      const profile = await tx.profile.findUnique({ where: { email } })
-      if (!profile) throw new AdminError("No existe una cuenta con ese correo. Pide a la persona que se registre en la tienda primero.")
+      const profile = await tx.profile.findUniqueOrThrow({ where: { id: account.user.id } })
       await tx.profile.update({ where: { id: profile.id }, data: { role, isActive: true } })
       await audit(tx, staff, "personal.rol", "perfil", profile.id, { rol: profile.role, activo: profile.isActive }, { rol: role, activo: true, correo: email })
     })
