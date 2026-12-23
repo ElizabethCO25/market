@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Ruta abre en la fecha de reparto vigente. Antes, desde el cierre del viernes, mostraba la entrega de la semana siguiente justo cuando tocaba comprar y repartir.
+- Lista de compra: las unidades de productos por peso o unidad ya no se muestran como "kg", y el peso no se redondea a un decimal.
+- Ruta: al buscar, cada parada conserva su número real.
 - Panel: los combo boxes de todas las pantallas usan un solo componente (`src/components/ui/select.tsx`): lista con el estilo de Market, opciones alineadas con el texto del campo y flecha centrada (decisión 0015).
 - Panel → Productos: la lista se ajusta al ancho disponible y ya no deja columnas fuera de la vista. Con ancho amplio es una tabla de seis columnas sin desplazamiento horizontal (la categoría pasó bajo el nombre y Acción se unió a Estado); en tablet son tarjetas de dos columnas y en móvil, una. También se corrigió el ensanchado de la página en móvil por etiquetas ocultas.
 - Usuarios: nadie puede cambiar su propio rol (antes la única administradora podía quitarse el acceso).
@@ -20,6 +23,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Campos homologados en toda la plataforma: `Input`, `Textarea`, `Select` y los campos del panel comparten un solo estilo (`src/components/ui/field-style.ts`). Tienda y acceso usan 48 px; el panel, 44 px. La tienda (Pedido fijo, Perfil y Libro de Reclamaciones) usa el mismo combo box que el panel; ya no queda ningún `<select>` nativo. En móvil el texto de los campos del panel sube a 16 px para que el iPhone no acerque la página al tocarlos. La casilla "Mostrar en Recomendados" usa el `Checkbox` de la marca.
 
 ### Agregado
+- Ruta: la lista de compra se exporta a **Excel** y se envía por **WhatsApp** con una casilla por producto.
+- Ruta: **orden automático** de las paradas desde Jirón Diego de Almagro (Jesús María), por distrito, calle y número. Se puede llevar cualquier parada a otra posición y volver al orden automático (decisión 0016). Variable opcional `ROUTE_ORIGIN_ADDRESS`.
+- Ruta: entregas por distrito, programadas y completadas.
+- Panel: menú **Checklist de armado** (`/panel/armado`) con verificación por producto, avisos de datos y cantidades; antes era una casilla dentro de Ruta (decisión 0018).
+- Panel: las listas largas de Ruta y Checklist de armado tienen desplazamiento propio (`ScrollList`) y los pedidos por armar se muestran plegados, para que la página no crezca con la cantidad de pedidos.
+- Panel: menú **Resumen** (`/panel/resumen`, solo Administración) con pedidos programados, en ruta y completados, actualizado cada 5 segundos (decisión 0017).
 - Rol **Repartidor**: solo abre `/panel/repartos` (repartos del día, contacto del cliente, saldo por cobrar, salir a entregar, cobrar y marcar entregado). Se asigna en Panel → Usuarios y su sesión dura 3 horas (decisión 0014). Requiere la migración `20261223180000_rol_repartidor`.
 - Panel: cierre de sesión tras 10 minutos sin actividad, con aviso en pantalla y sonido 2 minutos antes para continuar o cerrar sesión (decisión 0013). No afecta a la tienda.
 - Validación en vivo de la contraseña (8 caracteres o más, mayúscula, minúscula y número) con una barra fina y una línea que dice qué falta, en Crear cuenta y Recuperar contraseña. Los requisitos viven en `src/domain/password.ts` y los usan el formulario y la validación. Las cuentas existentes siguen ingresando con su contraseña actual.

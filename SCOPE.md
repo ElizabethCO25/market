@@ -27,13 +27,15 @@ Detalle de cada bloque en `docs/checkpoints/` y mapa de funcionalidades en `docs
 ### Ampliaciones posteriores (pedidas por Elizabeth)
 - **Cierre automático de la sesión del panel** (23/12/2026): 10 minutos sin actividad, con aviso en pantalla y sonido 2 minutos antes. Decisión 0013.
 - **Rol Repartidor** (23/12/2026): acceso solo a los repartos del día, con cobro del saldo y sesión de 3 horas. Decisión 0014.
+- **Ruta del domingo ampliada** (23/12/2026): lista de compra en Excel y por WhatsApp, orden automático de paradas con ajuste manual, entregas por distrito y resumen en vivo para Administración. Decisiones 0016 y 0017.
+- **Checklist de armado** (23/12/2026): menú propio con verificación del contenido, avisos de datos y cantidades. Decisión 0018.
 
 ## Para salir a la venta general
 Despliegue en Vercel, configuración del Dashboard de Supabase (Auth, Google, SMTP, TOTP), primera administradora,
 datos reales (marca, WhatsApp, RUC, fotos y precios) y prueba de carga básica. Ver `docs/operations/despliegue.md`.
 
 ## Qué NO se implementó y por qué
-Pagos en línea y tarjetas almacenadas, WhatsApp Business API, ruteo automático con mapas, foto de entrega, facturación
+Pagos en línea y tarjetas almacenadas, WhatsApp Business API, ruteo con mapas y ubicación exacta, foto de entrega, facturación
 electrónica/SUNAT, app nativa, notificaciones push, microservicios y analítica avanzada. Están fuera del alcance acordado
 o no se justifican con el volumen inicial; el detalle, la alternativa usada en el MVP y la hoja de ruta V2 están en
 `docs/operations/recomendaciones-v2.md`.
