@@ -11,6 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
 
 ### Agregado
+- Panel: cierre de sesión tras 30 minutos sin actividad, con aviso 2 minutos antes para seguir en el panel o cerrar sesión (decisión 0013). No afecta a la tienda.
 - Validación en vivo de la contraseña (8 caracteres o más, mayúscula, minúscula y número) con una barra fina y una línea que dice qué falta, en Crear cuenta y Recuperar contraseña. Los requisitos viven en `src/domain/password.ts` y los usan el formulario y la validación. Las cuentas existentes siguen ingresando con su contraseña actual.
 - Panel: **Usuarios** es un menú propio (`/panel/usuarios`, solo Administración); antes estaba dentro de Configuración.
 - Nuevas pantallas de acceso (Iniciar sesión, Crear cuenta, Recuperar contraseña e ingreso al panel) según las referencias de Stitch: foto de fondo a pantalla completa, tarjeta con el logo completo y, en desktop, panel con foto y datos de la tienda.

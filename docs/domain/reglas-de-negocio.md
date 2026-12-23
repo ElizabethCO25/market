@@ -74,3 +74,5 @@ Cambiar un valor = actualizar la fila `store` (panel de administración en el bl
 | Exportar CSV | Administración | Queda auditado. |
 
 Límite de uso del panel: 120 acciones por minuto por persona.
+
+Cierre por inactividad del panel: 30 minutos, con aviso 2 minutos antes (`src/domain/panel-session.ts`).
