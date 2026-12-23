@@ -24,6 +24,7 @@ Fecha: 17/12/2026
 - Recorrido visual de las 12 pantallas del panel en 1440 px y 390 px sin errores de consola.
 
 ## Pendiente / riesgos
+- Lanzamiento: dominio propio, verificación de Google OAuth (hoy en modo Prueba) y datos legales definitivos. Ver `docs/operations/pendientes-de-lanzamiento.md`.
 - Despliegue en Vercel: falta importar el repo y cargar variables (requiere la contraseña de la base). Ver `docs/operations/despliegue.md`.
 - Activar TOTP en el Supabase remoto antes de crear la primera administradora.
 - El límite de uso es en memoria por instancia: suficiente para el volumen del MVP, no para tráfico malicioso distribuido (ver recomendaciones V2).

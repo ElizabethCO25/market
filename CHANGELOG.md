@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Política de privacidad completa (Ley 29733 y D. S. 016-2024-JUS) con la divulgación de datos de Google y Uso Limitado; nueva página `/privacidad`. Google la había rechazado por contenido insuficiente.
 - Ruta abre en la fecha de reparto vigente. Antes, desde el cierre del viernes, mostraba la entrega de la semana siguiente justo cuando tocaba comprar y repartir.
 - Lista de compra: las unidades de productos por peso o unidad ya no se muestran como "kg", y el peso no se redondea a un decimal.
 - Ruta: al buscar, cada parada conserva su número real.
@@ -23,6 +24,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Campos homologados en toda la plataforma: `Input`, `Textarea`, `Select` y los campos del panel comparten un solo estilo (`src/components/ui/field-style.ts`). Tienda y acceso usan 48 px; el panel, 44 px. La tienda (Pedido fijo, Perfil y Libro de Reclamaciones) usa el mismo combo box que el panel; ya no queda ningún `<select>` nativo. En móvil el texto de los campos del panel sube a 16 px para que el iPhone no acerque la página al tocarlos. La casilla "Mostrar en Recomendados" usa el `Checkbox` de la marca.
 
 ### Agregado
+- Detalle del pedido: "Pedir lo mismo" pasa a botón principal y se suma **Convertir en pedido fijo**, que copia los productos y la dirección del pedido al pedido fijo semanal. Si ya existe uno, pide confirmación antes de reemplazar su lista; si estaba en pausa, lo reactiva. Los productos retirados del catálogo se omiten y se avisa cuáles (decisión 0016). En Mis pedidos, "Pedir lo mismo" también se resalta.
+- Pedido fijo semanal: mensaje fijo que explica que los precios pueden variar de un pedido a otro y que el cambio se avisa en esa pantalla, y aviso "Los precios cambiaron" con cuánto subió o bajó la lista respecto a la última visita (se compara contra el último total visto en ese navegador).
 - Ruta: la lista de compra se exporta a **Excel** y se envía por **WhatsApp** con una casilla por producto.
 - Ruta: **orden automático** de las paradas desde Jirón Diego de Almagro (Jesús María), por distrito, calle y número. Se puede llevar cualquier parada a otra posición y volver al orden automático (decisión 0016). Variable opcional `ROUTE_ORIGIN_ADDRESS`.
 - Ruta: entregas por distrito, programadas y completadas.
@@ -45,6 +48,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Correos transaccionales conectados: bienvenida al crear el perfil, pedido registrado, beneficio por referido (primer pedido del invitado) e incidencia resuelta. Se envían después del commit y nunca revierten la operación.
 - `npm run emails:build` genera `supabase/templates/*.html` (confirmación y recuperación de Supabase Auth) desde la misma fuente. Una prueba detecta si los archivos quedaron desactualizados.
 - Baja de correos (Ley 28493 y Código del Consumidor, art. 58): pie legal en todas las plantillas (remitente, RUC, domicilio y motivo del envío), enlace firmado "dejar de recibir", página `/correos/baja`, baja en un clic con `List-Unsubscribe` y columna `perfiles.correos_baja_en`. Los correos de beneficios dejan de enviarse con la baja; los avisos de servicio y de seguridad se mantienen.
+- `docs/operations/pendientes-de-lanzamiento.md`: dominio propio, verificación de Google OAuth y datos legales definitivos antes de abrir a clientes.
 - Guías del repositorio: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, glosario, plantillas de PR e issues, `.editorconfig`, `.nvmrc` y Dependabot.
 
 ## [0.3.0] - 2026-12-17 · Bloque 3: panel interno y salida a producción

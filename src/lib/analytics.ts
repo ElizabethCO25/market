@@ -17,6 +17,7 @@ export type AnalyticsEvent =
   | "sign_up"
   | "incident_reported"
   | "repeat_order"
+  | "standing_from_order"
   | "complaint_submitted"
 
 declare global {

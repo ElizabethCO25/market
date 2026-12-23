@@ -20,6 +20,7 @@ propias variables. Región de funciones: `gru1` (São Paulo), junto a la base de
 3. **Primera administradora**: registrarse en la tienda con el correo que usará, luego desde una terminal con `DIRECT_URL` de producción:
    `npm run staff:grant -- correo@dominio.pe ADMINISTRADORA`. Al entrar en `/panel/ingresar` el sistema pedirá enrolar el autenticador.
 4. **Dominio**: *Vercel → Settings → Domains*; actualizar `NEXT_PUBLIC_SITE_URL` y las URLs de Auth de Supabase.
+   Pendiente para el lanzamiento junto con la verificación de Google OAuth: ver `pendientes-de-lanzamiento.md`.
 
 ## 2. Variables
 
