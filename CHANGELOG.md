@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Inicio: "Precios actualizados" muestra también el día (antes solo la hora, y parecía del mismo día).
+- Panel: la sesión se lee solo en la petición real (`io()`), sin los errores de `Date.now()` durante el prerender en los logs.
 - Móvil: los comunicados y carriles de productos respetan el margen lateral; Mis pedidos, el detalle del pedido y Pedido fijo ya no se desbordan; la tarjeta de acceso mantiene su margen derecho.
 - Vista previa (GitHub Pages): el ingreso con la cuenta de prueba fallaba porque los pedidos de ejemplo usaban productos del catálogo anterior.
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
