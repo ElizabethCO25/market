@@ -24,6 +24,10 @@ rate limiting, CSP, E2E con Playwright y guía de despliegue.
 
 Detalle de cada bloque en `docs/checkpoints/` y mapa de funcionalidades en `docs/features.md`.
 
+### Ampliaciones posteriores (pedidas por Elizabeth)
+- **Cierre automático de la sesión del panel** (23/12/2026): 10 minutos sin actividad, con aviso en pantalla y sonido 2 minutos antes. Decisión 0013.
+- **Rol Repartidor** (23/12/2026): acceso solo a los repartos del día, con cobro del saldo y sesión de 3 horas. Decisión 0014.
+
 ## Para salir a la venta general
 Despliegue en Vercel, configuración del Dashboard de Supabase (Auth, Google, SMTP, TOTP), primera administradora,
 datos reales (marca, WhatsApp, RUC, fotos y precios) y prueba de carga básica. Ver `docs/operations/despliegue.md`.

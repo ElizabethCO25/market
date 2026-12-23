@@ -7,12 +7,13 @@ import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
+import { ROLE_LABEL, ROLE_SUMMARY, STAFF_ROLES, type StaffRole } from "@/domain/staff-role"
 import { grantStaffAction, revokeStaffAction } from "@/server/actions/admin-ops"
 
 export function AddStaffForm() {
   const [pending, start] = useTransition()
   const [email, setEmail] = useState("")
-  const [role, setRole] = useState<"OPERADOR" | "ADMINISTRADORA">("OPERADOR")
+  const [role, setRole] = useState<StaffRole>("OPERADOR")
   return (
     <form
       className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4"
@@ -33,12 +34,18 @@ export function AddStaffForm() {
           <input id="st-email" type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
         </MiniField>
         <MiniField label="Rol" id="st-role">
-          <select id="st-role" className={inputClass} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
-            <option value="OPERADOR">Operación</option>
-            <option value="ADMINISTRADORA">Administración</option>
+          <select id="st-role" aria-describedby="st-role-help" className={inputClass} value={role} onChange={(e) => setRole(e.target.value as StaffRole)}>
+            {STAFF_ROLES.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABEL[r]}
+              </option>
+            ))}
           </select>
         </MiniField>
       </div>
+      <p id="st-role-help" className="text-body-sm text-muted-foreground">
+        {ROLE_LABEL[role]}: {ROLE_SUMMARY[role]}
+      </p>
       <Button type="submit" variant="secondary" disabled={pending || !email}>
         <UserPlus className="size-5" aria-hidden /> Dar acceso
       </Button>

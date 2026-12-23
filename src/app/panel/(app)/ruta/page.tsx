@@ -8,6 +8,7 @@ import { PanelPageSkeleton } from "@/components/panel/page-skeleton"
 import { PanelContent, PanelHeader } from "@/components/panel/panel-header"
 import { SearchFilters } from "@/components/panel/search-filters"
 import { OrderStatusPill, Tag } from "@/components/panel/status-pill"
+import { balanceDueCents } from "@/domain/delivery"
 import { formatPEN } from "@/domain/money"
 import { formatGrams } from "@/domain/quantity"
 import { dbDateFromKey, formatLimaDate, formatLimaShortDay, fromDbDate } from "@/domain/schedule"
@@ -143,8 +144,7 @@ async function RouteBoard({ searchParams }: { searchParams: Promise<SP> }) {
                 {orders.length} paradas en la ventana del domingo. Ordena la ruta con las flechas; el orden queda guardado para el repartidor.
               </p>
               {stops.map((o, i) => {
-                const paid = o.payments.filter((p) => p.kind !== "DEVOLUCION").reduce((a, p) => a + p.amountCents, 0)
-                const due = Math.max(0, (o.finalTotalCents ?? o.totalCents) - paid)
+                const due = balanceDueCents(o)
                 return (
                   <Card key={o.id} className="flex flex-col gap-3 p-4">
                     <div className="flex items-start gap-3">

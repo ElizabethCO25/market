@@ -5,12 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ## [Sin publicar]
 
 ### Corregido
+- Usuarios: nadie puede cambiar su propio rol (antes la única administradora podía quitarse el acceso).
 - Personal: al dar acceso, el panel busca la cuenta por su correo de ingreso, crea el perfil si falta y avisa si el correo figura en el perfil de otra cuenta (antes el rol podía quedar en una cuenta distinta).
 - Móvil: los comunicados y carriles de productos respetan el margen lateral; Mis pedidos, el detalle del pedido y Pedido fijo ya no se desbordan; la tarjeta de acceso mantiene su margen derecho.
 - Vista previa (GitHub Pages): el ingreso con la cuenta de prueba fallaba porque los pedidos de ejemplo usaban productos del catálogo anterior.
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
 
 ### Agregado
+- Rol **Repartidor**: solo abre `/panel/repartos` (repartos del día, contacto del cliente, saldo por cobrar, salir a entregar, cobrar y marcar entregado). Se asigna en Panel → Usuarios y su sesión dura 3 horas (decisión 0014). Requiere la migración `20261223180000_rol_repartidor`.
+- Panel: cierre de sesión tras 10 minutos sin actividad, con aviso en pantalla y sonido 2 minutos antes para continuar o cerrar sesión (decisión 0013). No afecta a la tienda.
 - Validación en vivo de la contraseña (8 caracteres o más, mayúscula, minúscula y número) con una barra fina y una línea que dice qué falta, en Crear cuenta y Recuperar contraseña. Los requisitos viven en `src/domain/password.ts` y los usan el formulario y la validación. Las cuentas existentes siguen ingresando con su contraseña actual.
 - Panel: **Usuarios** es un menú propio (`/panel/usuarios`, solo Administración); antes estaba dentro de Configuración.
 - Nuevas pantallas de acceso (Iniciar sesión, Crear cuenta, Recuperar contraseña e ingreso al panel) según las referencias de Stitch: foto de fondo a pantalla completa, tarjeta con el logo completo y, en desktop, panel con foto y datos de la tienda.
