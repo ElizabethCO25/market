@@ -4,15 +4,10 @@
 
 import { CircleHelp, Clock, RefreshCw, Timer, Truck } from "lucide-react"
 import { formatPEN } from "@/domain/money"
-import { cutoffLabel, formatRemaining, limaParts, nextCutoff } from "@/domain/schedule"
+import { cutoffLabel, formatPricesUpdatedAt, formatRemaining, nextCutoff } from "@/domain/schedule"
 import { useNowMinute } from "@/hooks/use-now"
 import { useUI } from "@/stores/ui"
 import { useStore } from "./store-provider"
-
-function formatTime(iso: string) {
-  const p = limaParts(new Date(iso))
-  return `${p.hour}:${String(p.minute).padStart(2, "0")} h`
-}
 
 /** Cierre semanal, cuenta regresiva, actualización de precios y acceso a "¿Cómo funciona?". */
 export function CutoffCard() {
@@ -37,7 +32,7 @@ export function CutoffCard() {
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {catalog.pricesUpdatedAt && (
             <span className="inline-flex items-center gap-1.5">
-              <RefreshCw className="size-4" aria-hidden /> Precios actualizados a las {formatTime(catalog.pricesUpdatedAt)}
+              <RefreshCw className="size-4" aria-hidden /> Precios actualizados el {formatPricesUpdatedAt(new Date(catalog.pricesUpdatedAt))}
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">
