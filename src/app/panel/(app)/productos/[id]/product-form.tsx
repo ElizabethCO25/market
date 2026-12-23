@@ -10,9 +10,11 @@ import { toast } from "sonner"
 import { Card } from "@/components/panel/filters"
 import { centsToInput, inputClass, MiniField } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Select } from "@/components/ui/select"
 import { formatPEN, parseSoles } from "@/domain/money"
 import { discountedCents, discountLabel, discountPercent, MAX_DISCOUNT, parseDiscount } from "@/domain/promo"
-import { detectPresentation, getPresentation, PRESENTATIONS, type PresentationId } from "@/domain/presentation"
+import { detectPresentation, getPresentation, PRESENTATIONS } from "@/domain/presentation"
 import { formatGrams } from "@/domain/quantity"
 import { assetPath } from "@/lib/asset"
 import { cn } from "@/lib/utils"
@@ -128,13 +130,7 @@ export function ProductForm({ categories, product }: { categories: { id: string;
               <input id="p-name" className={inputClass} maxLength={80} value={f.name} onChange={(e) => set("name", e.target.value)} required />
             </MiniField>
             <MiniField label="Categoría *" id="p-cat">
-              <select id="p-cat" className={inputClass} value={f.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <Select id="p-cat" value={f.categoryId} onValueChange={(v) => set("categoryId", v)} options={categories.map((c) => ({ value: c.id, label: c.name }))} />
             </MiniField>
           </div>
           <MiniField label="Nota de calidad (visible en la tienda) *" id="p-desc">
@@ -150,39 +146,28 @@ export function ProductForm({ categories, product }: { categories: { id: string;
           <p className="-mt-3 text-body-sm text-muted-foreground">Elige la presentación: por kilo (desde gramos), por unidad, por atado o por paquete de peso fijo.</p>
           <div className="grid gap-4 md:grid-cols-2">
             <MiniField label="Presentación *" id="p-mode">
-              <select
+              <Select
                 id="p-mode"
-                className={inputClass}
                 value={presentation}
-                onChange={(e) => {
-                  const p = getPresentation(e.target.value as PresentationId)
+                options={PRESENTATIONS.map((p) => ({ value: p.id, label: p.label }))}
+                onValueChange={(v) => {
+                  const p = getPresentation(v)
                   setF((s) => ({ ...s, sellMode: p.sellMode, unitShort: p.unitShort, unitLabel: p.unitLabel(s.unitWeightGrams) }))
                 }}
-              >
-                {PRESENTATIONS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
+              />
             </MiniField>
-            <MiniField label="Cantidad mínima y paso *" id="p-min">
-              <select
+            <MiniField label="Compra mínima e incremento *" id="p-min">
+              <Select
                 id="p-min"
-                className={inputClass}
                 disabled={f.sellMode === "UNIT"}
-                value={f.minGrams}
-                onChange={(e) => {
-                  const o = MIN_OPTIONS.find((m) => m.min === Number(e.target.value))!
+                placeholder={f.sellMode === "UNIT" ? "No aplica" : "Elige la compra mínima"}
+                value={String(f.minGrams)}
+                options={MIN_OPTIONS.map((o) => ({ value: String(o.min), label: o.label }))}
+                onValueChange={(v) => {
+                  const o = MIN_OPTIONS.find((m) => m.min === Number(v))!
                   setF((s) => ({ ...s, minGrams: o.min, stepGrams: o.step }))
                 }}
-              >
-                {MIN_OPTIONS.map((o) => (
-                  <option key={o.min} value={o.min}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              />
             </MiniField>
             <MiniField label="Etiqueta de unidad" id="p-unit">
               <input id="p-unit" className={inputClass} maxLength={30} value={f.unitLabel} onChange={(e) => set("unitLabel", e.target.value)} />
@@ -206,13 +191,18 @@ export function ProductForm({ categories, product }: { categories: { id: string;
               <input id="p-price" className={inputClass} inputMode="decimal" placeholder="11,90" value={f.price} onChange={(e) => set("price", e.target.value)} />
             </MiniField>
             <MiniField label="Disponibilidad inicial" id="p-avail">
-              <select id="p-avail" className={inputClass} value={f.isAvailable ? "1" : "0"} onChange={(e) => set("isAvailable", e.target.value === "1")}>
-                <option value="1">Disponible en tienda</option>
-                <option value="0">Agotado</option>
-              </select>
+              <Select
+                id="p-avail"
+                value={f.isAvailable ? "1" : "0"}
+                onValueChange={(v) => set("isAvailable", v === "1")}
+                options={[
+                  { value: "1", label: "Disponible en tienda" },
+                  { value: "0", label: "Agotado" },
+                ]}
+              />
             </MiniField>
             <label className="flex min-h-11 items-center gap-3 self-end text-body-md">
-              <input type="checkbox" className="size-5 accent-primary" checked={f.isRecommended} onChange={(e) => set("isRecommended", e.target.checked)} />
+              <Checkbox checked={f.isRecommended} onCheckedChange={(v) => set("isRecommended", v === true)} />
               Mostrar en &ldquo;Recomendados&rdquo;
             </label>
           </div>

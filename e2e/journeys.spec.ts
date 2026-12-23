@@ -187,7 +187,8 @@ test("administración cambia un precio con MFA y la tienda lo refleja", async ({
 
   // Da acceso como Repartidor a una cuenta que era solo cliente.
   await page.fill("#st-email", E2E_USERS.repartidor.email)
-  await page.selectOption("#st-role", "REPARTIDOR")
+  await page.getByRole("combobox", { name: "Rol" }).click()
+  await page.getByRole("option", { name: "Repartidor" }).click()
   await page.getByRole("button", { name: "Dar acceso" }).click()
   await expect(page.getByRole("listitem").filter({ hasText: E2E_USERS.repartidor.email })).toContainText("Repartidor")
 })
@@ -217,7 +218,8 @@ test("reparto solo ve los repartos, cobra el saldo y entrega", async ({ page }) 
   await stop.getByRole("button", { name: "Salir a entregar" }).click()
   const deliver = stop.getByRole("button", { name: /^Cobré S\/ .* y entregué$/ })
   await expect(deliver).toBeDisabled()
-  await stop.getByLabel("¿Cómo pagó el saldo?").selectOption("EFECTIVO")
+  await stop.getByRole("combobox", { name: "¿Cómo pagó el saldo?" }).click()
+  await page.getByRole("option", { name: "Efectivo" }).click()
   await deliver.click()
   await expect(stop).toContainText("Entregado")
   // Con la entrega hecha se ocultan la dirección y el contacto.

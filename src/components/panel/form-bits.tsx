@@ -2,6 +2,7 @@
 
 /** Piezas de formulario del panel: métodos de pago, estilos de campos y conversión de montos. */
 
+import { fieldBase, fieldSize } from "@/components/ui/field-style"
 import { cn } from "@/lib/utils"
 
 export const PAYMENT_METHODS = [
@@ -14,8 +15,8 @@ export const PAYMENT_METHODS = [
 
 export type PaymentMethodValue = (typeof PAYMENT_METHODS)[number]["value"]
 
-export const inputClass =
-  "h-11 w-full rounded-lg border border-border bg-background px-3 text-body-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-60"
+/** Campo compacto del panel; mismo estilo que `Input` de la tienda. */
+export const inputClass = `${fieldBase} ${fieldSize.compact} rounded-lg px-3`
 
 export function MiniField({ label, id, children, className }: { label: string; id: string; children: React.ReactNode; className?: string }) {
   return (

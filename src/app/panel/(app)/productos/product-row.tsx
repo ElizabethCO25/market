@@ -1,21 +1,21 @@
 "use client"
 
-/** Fila editable de producto: precio, modo de venta, mínimo y agotado. */
+/** Producto editable de la lista: fila de tabla si hay ancho suficiente y tarjeta con etiquetas visibles si no. */
 
-import { detectPresentation, PRESENTATIONS, type PresentationId } from "@/domain/presentation"
+import { detectPresentation, PRESENTATIONS } from "@/domain/presentation"
 import { Pencil, Plus } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
-import { centsToInput, inputClass as baseInput } from "@/components/panel/form-bits"
-
-const inputClass = baseInput.replace("w-full ", "")
+import { centsToInput, inputClass } from "@/components/panel/form-bits"
 import { Tag } from "@/components/panel/status-pill"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import { formatPEN } from "@/domain/money"
 import { formatGrams } from "@/domain/quantity"
 import { assetPath } from "@/lib/asset"
+import { cn } from "@/lib/utils"
 import { quickUpdateProductAction } from "@/server/actions/admin-products"
 
 export interface RowProduct {
@@ -53,71 +53,61 @@ export function ProductRow({ product }: { product: RowProduct }) {
       toast.success(msg)
     })
 
-  const td = "px-4 py-3 align-middle text-body-md"
+  const td = "min-w-0 text-body-md @4xl:px-3 @4xl:py-3 @4xl:align-middle"
+  // En tarjeta la etiqueta se ve; en tabla la reemplaza el encabezado de la columna.
+  const label = "mb-1.5 block text-label-sm text-muted-foreground @4xl:sr-only"
   return (
-    <tr className={pending ? "opacity-60" : undefined}>
-      <td className={td}>
+    <tr role="row" className={cn("relative grid grid-cols-2 content-start gap-3 bg-card p-4 @4xl:table-row", pending && "opacity-60")}>
+      <td role="cell" className={cn(td, "col-span-2 @4xl:pl-4")}>
         <Link href={`/panel/productos/${product.id}`} className="flex items-center gap-3 rounded-md hover:underline">
           <span className="relative size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
             {product.imageUrl && <Image src={assetPath(product.imageUrl)} alt="" fill sizes="44px" className="object-contain" />}
           </span>
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-col">
             <span className="text-label-lg">{product.name}</span>
             <span className="text-body-sm text-muted-foreground">
-              {product.unitWeightGrams > 0 ? `~${product.unitWeightGrams} g/ud` : product.origin ?? `Por ${product.unitShort}`}
+              {product.category} · {product.unitWeightGrams > 0 ? `~${product.unitWeightGrams} g/ud` : product.origin ?? `Por ${product.unitShort}`}
             </span>
           </span>
         </Link>
       </td>
-      <td className={`${td} text-muted-foreground`}>{product.category}</td>
-      <td className={td}>
-        <label className="sr-only" htmlFor={`mode-${product.id}`}>
-          Presentación de {product.name}
+      <td role="cell" className={cn(td, "col-span-2")}>
+        <label className={label} htmlFor={`mode-${product.id}`}>
+          Modo de venta<span className="sr-only"> de {product.name}</span>
         </label>
-        <select
+        <Select
           id={`mode-${product.id}`}
-          className={`${inputClass} w-52`}
           value={detectPresentation(product.sellMode, product.unitShort)}
           disabled={pending}
-          onChange={(e) => save({ id: product.id, presentation: e.target.value as PresentationId }, "Presentación actualizada")}
-        >
-          {MODES.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.label}
-            </option>
-          ))}
-        </select>
+          options={MODES}
+          onValueChange={(presentation) => save({ id: product.id, presentation }, "Presentación actualizada")}
+        />
       </td>
-      <td className={td}>
-        <label className="sr-only" htmlFor={`min-${product.id}`}>
-          Mínimo de {product.name}
+      <td role="cell" className={td}>
+        <label className={label} htmlFor={`min-${product.id}`}>
+          Mínimo<span className="sr-only"> de {product.name}</span>
         </label>
-        <select
+        <Select
           id={`min-${product.id}`}
-          className={`${inputClass} w-28`}
-          value={product.minGrams}
+          placeholder="No aplica"
+          value={String(product.minGrams)}
           disabled={pending || product.sellMode === "UNIT"}
-          onChange={(e) => save({ id: product.id, minGrams: Number(e.target.value) }, "Mínimo actualizado")}
-        >
-          {Array.from(new Set([...MINIMUMS, product.minGrams])).sort((a, b) => a - b).map((g) => (
-            <option key={g} value={g}>
-              {formatGrams(g)}
-            </option>
-          ))}
-        </select>
+          options={Array.from(new Set([...MINIMUMS, product.minGrams])).sort((a, b) => a - b).map((g) => ({ value: String(g), label: formatGrams(g) }))}
+          onValueChange={(v) => save({ id: product.id, minGrams: Number(v) }, "Mínimo actualizado")}
+        />
       </td>
-      <td className={td}>
+      <td role="cell" className={td}>
+        <label className={label} htmlFor={`price-${product.id}`}>
+          Precio (S/)<span className="sr-only"> de {product.name}</span>
+        </label>
         <form
-          className="flex items-center gap-2"
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault()
             if (dirty) save({ id: product.id, price }, "Precio guardado")
           }}
         >
-          <label className="sr-only" htmlFor={`price-${product.id}`}>
-            Precio de {product.name} en soles
-          </label>
-          <input id={`price-${product.id}`} className={`${inputClass} w-24`} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+          <input id={`price-${product.id}`} className={cn(inputClass, "w-24")} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
           {dirty ? (
             <Button type="submit" size="sm" disabled={pending}>
               Guardar
@@ -127,7 +117,7 @@ export function ProductRow({ product }: { product: RowProduct }) {
           )}
         </form>
       </td>
-      <td className={td}>
+      <td role="cell" className={cn(td, "flex items-end @4xl:table-cell")}>
         <Link
           href={`/panel/productos/${product.id}#promocion`}
           className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-label-sm ${product.compareAtPriceCents ? "bg-kraft/60" : "border border-border hover:bg-muted"}`}
@@ -143,16 +133,18 @@ export function ProductRow({ product }: { product: RowProduct }) {
           )}
         </Link>
       </td>
-      <td className={td}>{product.isAvailable ? <Tag tone="green">Disponible</Tag> : <Tag>Agotado</Tag>}</td>
-      <td className={td}>
-        <Button
-          size="sm"
-          variant={product.isAvailable ? "outline" : "secondary"}
-          disabled={pending}
-          onClick={() => save({ id: product.id, isAvailable: !product.isAvailable }, product.isAvailable ? "Producto agotado" : "Producto reactivado")}
-        >
-          {product.isAvailable ? "Agotar" : "Reactivar"}
-        </Button>
+      <td role="cell" className={cn(td, "flex items-end justify-end @4xl:table-cell @4xl:pr-4")}>
+        <div className="flex flex-wrap items-center justify-end gap-2 @4xl:flex-col @4xl:items-start">
+          {product.isAvailable ? <Tag tone="green">Disponible</Tag> : <Tag>Agotado</Tag>}
+          <Button
+            size="sm"
+            variant={product.isAvailable ? "outline" : "secondary"}
+            disabled={pending}
+            onClick={() => save({ id: product.id, isAvailable: !product.isAvailable }, product.isAvailable ? "Producto agotado" : "Producto reactivado")}
+          >
+            {product.isAvailable ? "Agotar" : "Reactivar"}
+          </Button>
+        </div>
       </td>
     </tr>
   )
