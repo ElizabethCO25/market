@@ -5,8 +5,9 @@
 import { CircleCheck, MessageCircle, Phone, Truck } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
-import { inputClass, MiniField, PAYMENT_METHODS } from "@/components/panel/form-bits"
+import { MiniField, PAYMENT_METHODS } from "@/components/panel/form-bits"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import { customerWhatsappUrl } from "@/config/brand"
 import { formatPEN } from "@/domain/money"
 import type { OrderStatus } from "@/domain/order-status"
@@ -72,14 +73,7 @@ export function StopForm({ id, code, status, dueCents }: { id: string; code: str
     >
       {dueCents > 0 && (
         <MiniField label="¿Cómo pagó el saldo?" id={`method-${id}`}>
-          <select id={`method-${id}`} className={inputClass} value={method} onChange={(e) => setMethod(e.target.value as Method | "")} required>
-            <option value="">Elige el medio de pago</option>
-            {METHODS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+          <Select id={`method-${id}`} placeholder="Elige el medio de pago" value={method} onValueChange={setMethod} options={METHODS} />
         </MiniField>
       )}
       <Button type="submit" size="lg" disabled={pending || (dueCents > 0 && !method)}>

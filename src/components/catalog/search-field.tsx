@@ -2,6 +2,7 @@
 
 import { Search, X } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
+import { fieldBase, fieldSize } from "@/components/ui/field-style"
 import { useUI } from "@/stores/ui"
 import { cn } from "@/lib/utils"
 
@@ -29,7 +30,7 @@ export function SearchField({ className, id = "catalog-search" }: { className?: 
           if (pathname !== "/") router.push("/")
         }}
         placeholder="¿Qué necesitas esta semana?"
-        className="h-12 w-full rounded-full border border-border bg-card pr-12 pl-12 text-body-md shadow-card outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/20 [&::-webkit-search-cancel-button]:hidden"
+        className={cn(fieldBase, fieldSize.lg, "rounded-full pr-12 pl-12 [&::-webkit-search-cancel-button]:hidden")}
       />
       {search && (
         <button

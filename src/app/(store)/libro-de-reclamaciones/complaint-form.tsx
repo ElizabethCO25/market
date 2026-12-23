@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { brand, formatPhone } from "@/config/brand"
 import { COMPLAINT_RESPONSE_DAYS } from "@/domain/complaint"
@@ -41,7 +42,16 @@ const INITIAL: ComplaintInput = {
   dataConsent: false,
 }
 
-const selectCls = "h-12 w-full rounded-lg border border-input bg-card px-4 text-base"
+const DOCUMENT_TYPES = [
+  { value: "DNI", label: "DNI" },
+  { value: "CE", label: "Carné de extranjería" },
+  { value: "PASAPORTE", label: "Pasaporte" },
+  { value: "OTRO", label: "Otro" },
+]
+const GOOD_TYPES: { value: ComplaintInput["goodType"]; label: string }[] = [
+  { value: "PRODUCTO", label: "Producto" },
+  { value: "SERVICIO", label: "Servicio" },
+]
 
 export function ComplaintForm() {
   const gateway = useGateway()
@@ -125,12 +135,7 @@ export function ComplaintForm() {
         <h2 aria-hidden="true" className="text-title-md">1. Datos del consumidor</h2>
         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
           <Field id="c-doctype" label="Tipo de documento">
-            <select {...describedBy("c-doctype")} className={selectCls} value={form.documentType} onChange={(e) => set("documentType", e.target.value)}>
-              <option value="DNI">DNI</option>
-              <option value="CE">Carné de extranjería</option>
-              <option value="PASAPORTE">Pasaporte</option>
-              <option value="OTRO">Otro</option>
-            </select>
+            <Select {...describedBy("c-doctype")} size="lg" value={form.documentType} onValueChange={(v) => set("documentType", v)} options={DOCUMENT_TYPES} />
           </Field>
           <Field id="c-docnum" label="Número" error={err("documentNumber")}>
             <Input {...describedBy("c-docnum", err("documentNumber"))} inputMode="numeric" placeholder="Ej. 45678912" value={form.documentNumber} onChange={(e) => set("documentNumber", e.target.value)} />
@@ -188,10 +193,7 @@ export function ComplaintForm() {
         </div>
         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
           <Field id="c-goodtype" label="Bien contratado">
-            <select {...describedBy("c-goodtype")} className={selectCls} value={form.goodType} onChange={(e) => set("goodType", e.target.value as ComplaintInput["goodType"])}>
-              <option value="PRODUCTO">Producto</option>
-              <option value="SERVICIO">Servicio</option>
-            </select>
+            <Select {...describedBy("c-goodtype")} size="lg" value={form.goodType} onValueChange={(v) => set("goodType", v)} options={GOOD_TYPES} />
           </Field>
           <Field id="c-good" label="Descripción del producto o servicio" error={err("goodDescription")}>
             <Input {...describedBy("c-good", err("goodDescription"))} placeholder="Ej. Pedido semanal de frutas" value={form.goodDescription} onChange={(e) => set("goodDescription", e.target.value)} />

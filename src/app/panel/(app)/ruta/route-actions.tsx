@@ -116,7 +116,7 @@ export function NoteInput({ fecha, productId, initial }: { fecha: string; produc
   return (
     <input
       aria-label="Notas de merma o calibre"
-      className={`${inputClass} bg-muted/40`}
+      className={inputClass}
       placeholder="Notas de merma o calibre…"
       maxLength={200}
       value={value}

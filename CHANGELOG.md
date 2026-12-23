@@ -8,11 +8,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Ruta abre en la fecha de reparto vigente. Antes, desde el cierre del viernes, mostraba la entrega de la semana siguiente justo cuando tocaba comprar y repartir.
 - Lista de compra: las unidades de productos por peso o unidad ya no se muestran como "kg", y el peso no se redondea a un decimal.
 - Ruta: al buscar, cada parada conserva su número real.
+- Panel: los combo boxes de todas las pantallas usan un solo componente (`src/components/ui/select.tsx`): lista con el estilo de Market, opciones alineadas con el texto del campo y flecha centrada (decisión 0015).
+- Panel → Productos: la lista se ajusta al ancho disponible y ya no deja columnas fuera de la vista. Con ancho amplio es una tabla de seis columnas sin desplazamiento horizontal (la categoría pasó bajo el nombre y Acción se unió a Estado); en tablet son tarjetas de dos columnas y en móvil, una. También se corrigió el ensanchado de la página en móvil por etiquetas ocultas.
 - Usuarios: nadie puede cambiar su propio rol (antes la única administradora podía quitarse el acceso).
 - Personal: al dar acceso, el panel busca la cuenta por su correo de ingreso, crea el perfil si falta y avisa si el correo figura en el perfil de otra cuenta (antes el rol podía quedar en una cuenta distinta).
 - Móvil: los comunicados y carriles de productos respetan el margen lateral; Mis pedidos, el detalle del pedido y Pedido fijo ya no se desbordan; la tarjeta de acceso mantiene su margen derecho.
 - Vista previa (GitHub Pages): el ingreso con la cuenta de prueba fallaba porque los pedidos de ejemplo usaban productos del catálogo anterior.
 - El isotipo de la cabecera es un PNG transparente (antes se veía el recuadro blanco).
+
+### Cambiado
+- Ficha de producto: la etiqueta "Cantidad mínima y paso" ahora dice "Compra mínima e incremento". El campo funciona igual: define el mínimo de compra y el incremento de los botones +/−.
+- Campos homologados en toda la plataforma: `Input`, `Textarea`, `Select` y los campos del panel comparten un solo estilo (`src/components/ui/field-style.ts`). Tienda y acceso usan 48 px; el panel, 44 px. La tienda (Pedido fijo, Perfil y Libro de Reclamaciones) usa el mismo combo box que el panel; ya no queda ningún `<select>` nativo. En móvil el texto de los campos del panel sube a 16 px para que el iPhone no acerque la página al tocarlos. La casilla "Mostrar en Recomendados" usa el `Checkbox` de la marca.
 
 ### Agregado
 - Ruta: la lista de compra se exporta a **Excel** y se envía por **WhatsApp** con una casilla por producto.

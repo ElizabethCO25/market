@@ -18,6 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import type { OrderStatus } from "@/domain/order-status"
 import type { ActionResult } from "@/features/types"
 import { track } from "@/lib/analytics"
@@ -73,13 +74,7 @@ function PaymentForm({
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <MiniField label="Medio de pago" id={`${idPrefix}-method`}>
-          <select id={`${idPrefix}-method`} className={inputClass} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethodValue)}>
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+          <Select id={`${idPrefix}-method`} value={method} onValueChange={setMethod} options={PAYMENT_METHODS} />
         </MiniField>
         <MiniField label="Monto (S/)" id={`${idPrefix}-amount`}>
           <input id={`${idPrefix}-amount`} className={inputClass} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />

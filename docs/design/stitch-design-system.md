@@ -212,3 +212,5 @@ Component implementations live as individual HTML sticker sheet files in
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Searchbar** → `@components/searchbar.html` — `searchbar-standard`, `searchbar-with-suggestions`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+- **Campos** → `src/components/ui/field-style.ts` (estilo único de Input, Textarea y Select; `lg` 48 px en tienda, `compact` 44 px en panel).
+- **Combo box** → `src/components/ui/select.tsx` — `field` (formularios), `pill` (filtros). No viene de Stitch; medidas y reglas en la decisión 0015.
