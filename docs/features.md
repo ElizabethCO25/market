@@ -1,6 +1,6 @@
 # Alcance funcional (qué hace la herramienta)
 
-Mapa de funcionalidades por tipo de usuario, con la ruta donde vive cada una. Estado al cierre del bloque 3 (17/12/2026).
+Mapa de funcionalidades por tipo de usuario, con la ruta donde vive cada una. Estado al cierre del bloque 3 (17/12/2026), ampliado en el bloque 4 (26/12/2026) con abarrotes y limpieza.
 Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/decisions/`.
 
 ## 1. Visitante (sin cuenta)
@@ -8,7 +8,7 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 | Funcionalidad | Ruta | Notas |
 |---|---|---|
 | Bienvenida (4 pasos) y elección de distrito | `/` | Se muestra una vez por dispositivo. |
-| Catálogo semanal: búsqueda instantánea, 6 categorías (Frutas, Verduras, Germinados, Hierbas, Tubérculos y Ofertas), carruseles "Lo que más pides" y "Promociones" | `/` | Precio por kg o unidad, promociones con precio regular tachado, agotados visibles. |
+| Catálogo semanal: búsqueda instantánea, 8 categorías (Frutas, Verduras, Germinados, Hierbas, Tubérculos, Abarrotes, Limpieza y Ofertas), carruseles "Lo que más pides" y "Promociones" | `/` | Precio por kg o unidad, promociones con precio regular tachado, agotados visibles. |
 | Detalle de producto con elección de peso o unidades | `/` (diálogo) | Mínimo e incremento por producto. |
 | Carrito en panel lateral, persistente, con deshacer | cabecera | Avisa cambios de precio y agotados. |
 | Información legal (términos, privacidad, cancelaciones) | `/legal` | Textos editables en la base. |
