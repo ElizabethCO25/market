@@ -1,12 +1,13 @@
 /**
  * Genera el SQL que carga el catálogo de prisma/data/catalogo.ts en Supabase (idempotente).
- * - Inserta o actualiza cada producto por `slug`.
+ * - Inserta o actualiza cada categoría (CATEGORIES) y cada producto (CATALOG) por `slug`.
  * - Desactiva (activo = false) los productos que no están en el catálogo. No borra nada.
  * Uso: npx tsx scripts/catalog-sql.ts > /tmp/catalogo.sql   (luego ejecutarlo en el SQL editor)
  */
-import { CATALOG, catalogRow } from "../prisma/data/catalogo"
+import { CATALOG, CATEGORIES, catalogRow } from "../prisma/data/catalogo"
 
 const q = (v: string) => `'${v.replace(/'/g, "''")}'`
+const categoryRows = CATEGORIES.map((c) => `(gen_random_uuid(), ${q(c.slug)}, ${q(c.name)}, ${q(c.icon)}, ${c.sortOrder})`)
 const rows = CATALOG.map((item, i) => {
   const r = catalogRow(item, i)
   const image = r.imageUrl ? q(r.imageUrl) : "NULL"
@@ -14,6 +15,10 @@ const rows = CATALOG.map((item, i) => {
 })
 
 console.log(`BEGIN;
+INSERT INTO categorias (id, slug, nombre, icono, orden)
+VALUES
+${categoryRows.join(",\n")}
+ON CONFLICT (slug) DO UPDATE SET nombre = EXCLUDED.nombre, icono = EXCLUDED.icono, orden = EXCLUDED.orden;
 INSERT INTO productos (id, slug, nombre, descripcion, categoria_id, imagen_url, modo_venta, unidad_etiqueta, unidad_corta, precio_centimos, minimo_gramos, incremento_gramos, peso_unidad_gramos, orden, actualizado_en)
 VALUES
 ${rows.join(",\n")}
