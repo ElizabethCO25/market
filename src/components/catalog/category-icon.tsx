@@ -1,6 +1,6 @@
 /** Ícono de cada categoría del catálogo. */
 
-import { Apple, Carrot, Flower2, Leaf, type LucideIcon, Sprout, Tag } from "lucide-react"
+import { Apple, Carrot, Flower2, Leaf, type LucideIcon, ShoppingBasket, SprayCan, Sprout, Tag } from "lucide-react"
 
 const ICONS: Record<string, LucideIcon> = {
   apple: Apple,
@@ -8,6 +8,8 @@ const ICONS: Record<string, LucideIcon> = {
   sprout: Sprout,
   flower: Flower2,
   carrot: Carrot,
+  "shopping-basket": ShoppingBasket,
+  "spray-can": SprayCan,
   tag: Tag,
 }
 
@@ -22,4 +24,6 @@ export const CATEGORY_ICON_BY_SLUG: Record<string, string> = {
   germinados: "sprout",
   hierbas: "flower",
   tuberculos: "carrot",
+  abarrotes: "shopping-basket",
+  limpieza: "spray-can",
 }
