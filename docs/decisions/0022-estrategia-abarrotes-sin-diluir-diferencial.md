@@ -26,25 +26,25 @@ Elizabeth definió la estrategia para evitar esa dilución, en cuatro puntos:
    protagonismo, pero sí deben tener presencia visible en el home (una sección o banner propio más abajo), para que el
    cliente sienta que "ya tiene todo lo de fruta y verdura de calidad, y además puede completar su mercado acá" — no que
    tiene que buscar esos productos en otro lado o en un menú escondido.
-3. **Precio: más barato que la tienda del barrio, y con mayor variedad.** A diferencia de fruta y verdura (donde el precio
-   bajo viene de comprar directo al agricultor), en abarrotes y limpieza el argumento de precio depende de comparar
-   contra la bodega/minimarket del distrito, no solo de aplicar el margen fijo de las decisiones 0020/0021. **Pendiente
-   antes de comunicarlo como promesa de marca:** validar con una muestra de precios de bodegas/minimarkets de los 6
-   distritos que el margen fijo (+S/ 2,00) efectivamente deja el precio final por debajo de esos comercios en la mayoría
-   de los 151 productos; donde no sea así, ajustar precio puntual o margen antes de anunciarlo.
-4. **Naming/comunicación: título propio para la sección**, distinto de "Market" a secas, para que visualmente se note que
-   es un complemento y no el negocio principal. Se prueba esta opción (en vez de integrar abarrotes bajo el mismo
-   rótulo que fruta y verdura). Nombre final de la sección: **pendiente de elegir** entre opciones como "Market
-   Esencial", "Market Completo" o "Market + Hogar" (a definir con Elizabeth antes de implementar el home).
+3. **Precio: más barato que la tienda del barrio, y con mayor variedad.** Elizabeth confirmó que los precios de
+   Abarrotes y Limpieza (margen fijo +S/ 2,00 sobre el precio del proveedor, decisiones 0020/0021) ya están validados
+   contra el comercio de barrio; no se requiere una comparación adicional. Para sostener esa promesa y revisarla cuando
+   cambien los precios del proveedor, el administrador puede **descargar el catálogo completo con precios vigentes en
+   Excel** desde Panel → Productos (`/panel/productos/exportar`, decisión 0022 — ver "Impacto" abajo).
+4. **Naming/comunicación: título propio por categoría.** Se prueba con dos subsecciones separadas, **"Market
+   Abarrotes"** y **"Market Limpieza"**, en vez de un único rótulo paraguas. El cliente elige si quiere completar su
+   compra de la semana con una, con otra, con ambas o con ninguna.
 
 ## Impacto / pendientes de implementación
 
 - No cambia el modelo de datos ni el catálogo ya cargado (decisiones 0020/0021 siguen vigentes).
-- Pendiente de diseño y desarrollo: sección de Abarrotes y Limpieza visible en el home, bajo un título propio, por
-  debajo de las secciones de fruta y verdura (afecta `src/app` y los componentes de la página de inicio).
-- Pendiente de validar: comparación de precios contra bodegas/minimarkets de los 6 distritos antes de comunicar "más
-  barato que la tienda del barrio" como promesa explícita.
-- Pendiente de decidir: nombre final de la sección (naming).
+- Pendiente de diseño y desarrollo: sección en el home con "Market Abarrotes" y "Market Limpieza" visibles, bajo título
+  propio, por debajo de las secciones de fruta y verdura (afecta `src/app` y los componentes de la página de inicio).
+  Se evaluó primero como mockup (ver hilo del proyecto) antes de programarlo.
+- **Implementado:** Panel → Productos → **Descargar Excel** (`/panel/productos/exportar`, solo personal con sesión;
+  requiere rol Operación o superior). Exporta categoría, nombre, origen, presentación, precio vigente, precio regular
+  de promoción y disponibilidad de todo el catálogo activo (`src/lib/catalog-xlsx.ts`). Queda auditado
+  (`productos.exportar`), igual que el resto de exportaciones del panel.
 - Métrica a monitorear desde que se lance la sección: % del ticket que corresponde a fruta/verdura vs. abarrotes y
   limpieza. Una caída sostenida de la proporción de fruta/verdura es la señal de que la marca se está corriendo hacia
   "súper online" y de que hay que reforzar la jerarquía del punto 2.
