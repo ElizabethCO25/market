@@ -38,9 +38,13 @@ Elizabeth definió la estrategia para evitar esa dilución, en cuatro puntos:
 ## Impacto / pendientes de implementación
 
 - No cambia el modelo de datos ni el catálogo ya cargado (decisiones 0020/0021 siguen vigentes).
-- Pendiente de diseño y desarrollo: sección en el home con "Market Abarrotes" y "Market Limpieza" visibles, bajo título
-  propio, por debajo de las secciones de fruta y verdura (afecta `src/app` y los componentes de la página de inicio).
-  Se evaluó primero como mockup (ver hilo del proyecto) antes de programarlo.
+- **Implementado:** sección "Completa tu mercado semanal" en el home (`src/components/catalog/complete-market-section.tsx`,
+  insertada desde `catalog-view.tsx` por debajo del catálogo completo de fruta y verdura, solo cuando no hay búsqueda ni
+  filtro activo): una tarjeta por **Market Abarrotes** y **Market Limpieza**, con el conteo real de productos activos de
+  cada categoría, dos tarjetas de producto real (misma `ProductCard` del catálogo) con agregado rápido y un botón "Ver
+  los N productos de..." que filtra el catálogo por esa categoría. El menú lateral (`src/components/layout/side-nav.tsx`)
+  suma los mismos dos accesos directos con el conteo, debajo del menú principal. Se evaluó primero sobre recortes de un
+  mockup hecho con Stitch (ver hilo del proyecto) antes de programarlo.
 - **Implementado:** Panel → Productos → **Descargar Excel** (`/panel/productos/exportar`, solo personal con sesión;
   requiere rol Operación o superior). Exporta categoría, nombre, origen, presentación, precio vigente, precio regular
   de promoción y disponibilidad de todo el catálogo activo (`src/lib/catalog-xlsx.ts`). Queda auditado
