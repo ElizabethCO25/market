@@ -22,6 +22,8 @@ interface MarketSectionDef {
   description: string
   icon: LucideIcon
   tone: "secondary" | "accent"
+  /** Productos a destacar, elegidos por ser los más característicos de la categoría; si falta alguno, se completa con los primeros del catálogo. */
+  featuredSlugs: string[]
 }
 
 const SECTIONS: MarketSectionDef[] = [
@@ -32,6 +34,7 @@ const SECTIONS: MarketSectionDef[] = [
     description: "Arroz, aceite de oliva, fideos, menestras, conservas y desayunos.",
     icon: ShoppingBasket,
     tone: "secondary",
+    featuredSlugs: ["atun-trozos-florida-6x140g", "fideos-tornillo-don-vittorio-250g"],
   },
   {
     categorySlug: "limpieza",
@@ -40,6 +43,7 @@ const SECTIONS: MarketSectionDef[] = [
     description: "Detergentes, suavizantes, papel toalla, lavavajillas y cuidado del hogar.",
     icon: SprayCan,
     tone: "accent",
+    featuredSlugs: ["lejia-sapolio-770ml", "detergente-polvo-marsella-2kg"],
   },
 ]
 
@@ -85,7 +89,10 @@ function MarketCard({
   onSelectCategory: (categorySlug: string) => void
 }) {
   const Icon = section.icon
-  const featured = section.items.slice(0, 2)
+  const bySlug = new Map(section.items.map((p) => [p.slug, p]))
+  const picked = section.featuredSlugs.map((slug) => bySlug.get(slug)).filter((p): p is CatalogProduct => Boolean(p))
+  const rest = section.items.filter((p) => !picked.includes(p))
+  const featured = [...picked, ...rest].slice(0, 2)
 
   return (
     <article className={cn("flex min-w-0 flex-col gap-4 rounded-xl p-5", section.tone === "secondary" ? "bg-secondary" : "bg-accent")}>
