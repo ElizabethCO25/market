@@ -10,11 +10,13 @@ import { Button } from "@/components/ui/button"
 import { track } from "@/lib/analytics"
 import { isPromo } from "@/lib/product"
 import { cn } from "@/lib/utils"
-import type { Announcement, CatalogProduct } from "@/server/catalog"
+import type { Announcement } from "@/server/catalog"
 import { PROMO_FILTER, useUI } from "@/stores/ui"
-import { CategoryIcon } from "./category-icon"
 import { CompleteMarketSection } from "./complete-market-section"
+import { FeaturedBand } from "./featured-band"
+import { HomeCategories } from "./home-categories"
 import { ProductCard } from "./product-card"
+import { Rail } from "./rail"
 import { SearchField } from "./search-field"
 
 const PAGE_SIZE = 12
@@ -75,45 +77,18 @@ export function CatalogView() {
 
   return (
     <div className="flex flex-col gap-8 px-4 pt-4 pb-40 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CutoffCard />
+      <div className="flex flex-col gap-4">
+        <CutoffCard onSeeHarvest={() => pickCategory("todo")} />
         <Announcements items={catalog.announcements} />
       </div>
 
       <SearchField className="lg:hidden" />
 
       {!deferredSearch.trim() && (
-        <section aria-labelledby="categorias-title" className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between">
-            <h2 id="categorias-title" className="text-headline-md">
-              Categorías destacadas
-            </h2>
-            <span className="text-body-sm text-muted-foreground">{catalog.products.length} productos frescos</span>
-          </div>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:gap-3">
-            {chips.slice(1).map((c) => (
-              <li key={c.slug}>
-                <button
-                  type="button"
-                  onClick={() => pickCategory(c.slug)}
-                  aria-pressed={category === c.slug}
-                  className={cn(
-                    "flex min-h-[76px] w-full flex-col items-center justify-center gap-1.5 rounded-lg border px-2 text-label-sm transition-colors duration-state-change lg:min-h-[88px] lg:text-body-sm",
-                    category === c.slug
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : c.slug === PROMO_FILTER
-                        ? "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80"
-                        : "border-border bg-card hover:bg-muted",
-                  )}
-                >
-                  <CategoryIcon icon={c.icon ?? "leaf"} className="size-5" />
-                  {c.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <HomeCategories products={catalog.products} category={category} chips={chips} onSelect={pickCategory} />
       )}
+
+      {!filtering && <FeaturedBand products={catalog.products} onSeeAll={() => pickCategory("germinados")} />}
 
       {!filtering && (
         <>
@@ -129,6 +104,8 @@ export function CatalogView() {
           <Rail id="recomendados" title="Recomendados para ti" products={recommended} />
         </>
       )}
+
+      {!filtering && <CompleteMarketSection products={catalog.products} onSelectCategory={pickCategory} />}
 
       <section ref={gridRef} aria-labelledby="catalogo-title" className="flex scroll-mt-24 flex-col gap-4">
         <div className="flex items-baseline justify-between">
@@ -189,53 +166,7 @@ export function CatalogView() {
         )}
       </section>
 
-      {!filtering && <CompleteMarketSection products={catalog.products} onSelectCategory={pickCategory} />}
     </div>
-  )
-}
-
-function Rail({
-  id,
-  title,
-  subtitle,
-  products,
-  tone,
-  action,
-}: {
-  id: string
-  title: string
-  subtitle?: string
-  products: CatalogProduct[]
-  tone?: "accent"
-  action?: { label: string; onClick: () => void }
-}) {
-  if (products.length === 0) return null
-  return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className={cn("flex flex-col gap-3", tone === "accent" && "-mx-4 bg-accent/60 px-4 py-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-xl lg:px-5")}
-    >
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h2 id={`${id}-title`} className={cn(tone === "accent" ? "font-display text-headline-lg text-primary" : "text-headline-md")}>
-            {title}
-          </h2>
-          {subtitle && <p className="text-body-sm text-muted-foreground">{subtitle}</p>}
-        </div>
-        {action && (
-          <Button variant="link" size="sm" onClick={action.onClick}>
-            {action.label}
-          </Button>
-        )}
-      </div>
-      <ul className="scrollbar-none -mx-4 flex sm:-mx-6 snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0">
-        {products.map((p) => (
-          <li key={p.id} className="snap-start">
-            <ProductCard product={p} variant="rail" />
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
 

@@ -98,6 +98,9 @@ test("cliente convierte su pedido en pedido fijo", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Pedir lo mismo" })).toBeVisible()
   const lines = await page.locator("section", { hasText: "Tu pedido (" }).locator("li").count()
   await page.getByRole("button", { name: "Convertir en pedido fijo" }).click()
+  // Si ya había un pedido fijo (por ejemplo, de una corrida anterior contra la misma base), pide confirmar el reemplazo.
+  const replace = page.getByRole("button", { name: "Reemplazar", exact: true })
+  if (await replace.isVisible({ timeout: 2000 }).catch(() => false)) await replace.click()
   await page.waitForURL(/pedido-fijo/, { timeout: 20_000 })
   await expect(page.getByRole("heading", { name: "Pedido fijo semanal" })).toBeVisible()
   await expect(page.getByRole("button", { name: /^Quitar / })).toHaveCount(lines)
