@@ -13,6 +13,7 @@ import { useAddToCart } from "@/hooks/use-add-to-cart"
 import { priceUnit } from "@/lib/product"
 import { cn } from "@/lib/utils"
 import type { CatalogProduct } from "@/server/catalog"
+import { ProductImage } from "./product-image"
 
 interface MarketSectionDef {
   categorySlug: string
@@ -87,16 +88,21 @@ function MarketCard({
   const featured = section.items.slice(0, 2)
 
   return (
-    <article className={cn("flex flex-col gap-4 rounded-xl p-5", section.tone === "secondary" ? "bg-secondary" : "bg-accent")}>
-      <div className="flex items-center gap-2">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-verde-bosque">
-          <Icon className="size-5" aria-hidden />
-        </span>
-        <span className="text-label-sm text-verde-bosque">{section.items.length} productos</span>
-      </div>
-      <div>
-        <h3 className="font-display text-title-lg">{section.title}</h3>
-        <p className="text-body-sm text-muted-foreground">{section.description}</p>
+    <article className={cn("flex min-w-0 flex-col gap-4 rounded-xl p-5", section.tone === "secondary" ? "bg-secondary" : "bg-accent")}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-verde-bosque">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="text-label-sm text-verde-bosque">{section.items.length} productos</span>
+          </div>
+          <div>
+            <h3 className="font-display text-headline-md">{section.title}</h3>
+            <p className="text-body-sm text-muted-foreground">{section.description}</p>
+          </div>
+        </div>
+        <ProductCollage products={featured} />
       </div>
       <ul className="flex flex-col gap-2">
         {featured.map((p) => (
@@ -112,6 +118,28 @@ function MarketCard({
         <ArrowRight className="size-4" aria-hidden />
       </Button>
     </article>
+  )
+}
+
+/** Collage de 2 fotos superpuestas con los productos destacados de la tarjeta. */
+function ProductCollage({ products }: { products: CatalogProduct[] }) {
+  if (products.length === 0) return null
+  return (
+    <div className="relative size-20 shrink-0">
+      {products.slice(0, 2).map((p, i) => (
+        <div
+          key={p.id}
+          className={cn(
+            "absolute size-14 overflow-hidden rounded-xl border-2 border-card bg-card shadow-card",
+            i === 0 ? "top-0 left-0 z-10" : "right-0 bottom-0",
+          )}
+        >
+          <div className="relative size-full p-1">
+            <ProductImage product={p} sizes="56px" />
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
 
