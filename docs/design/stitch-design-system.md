@@ -219,3 +219,4 @@ Component implementations live as individual HTML sticker sheet files in
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
 - **Campos** → `src/components/ui/field-style.ts` (estilo único de Input, Textarea y Select; `lg` 48 px en tienda, `compact` 44 px en panel).
 - **Combo box** → `src/components/ui/select.tsx` — `field` (formularios), `pill` (filtros). No viene de Stitch; medidas y reglas en la decisión 0015.
+- **Home (iteración 1)** → `src/components/catalog/home-categories.tsx`, `featured-band.tsx`, `rail.tsx` y `src/components/store/cutoff-card.tsx`. Tarjetas de categoría con foto (collage de `public/brand/home/`), banda oscura de germinados y filas de productos. Decisión 0023.
