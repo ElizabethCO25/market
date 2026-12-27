@@ -6,14 +6,12 @@
  */
 
 import Image from "next/image"
-import { ArrowRight, Plus, ShoppingBasket, SprayCan, type LucideIcon } from "lucide-react"
+import { ArrowRight, ShoppingBasket, SprayCan, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { brand } from "@/config/brand"
-import { formatPEN } from "@/domain/money"
-import { useAddToCart } from "@/hooks/use-add-to-cart"
-import { priceUnit } from "@/lib/product"
 import { cn } from "@/lib/utils"
 import type { CatalogProduct } from "@/server/catalog"
+import { ProductCard } from "./product-card"
 
 interface MarketSectionDef {
   categorySlug: string
@@ -121,11 +119,11 @@ function MarketCard({
         </div>
         <ProductCollage images={section.collageImages} />
       </div>
-      <ul className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {featured.map((p) => (
-          <FeaturedProduct key={p.id} product={p} />
+          <ProductCard key={p.id} product={p} />
         ))}
-      </ul>
+      </div>
       <Button
         variant={section.tone === "secondary" ? "default" : "outline"}
         onClick={() => onSelectCategory(section.categorySlug)}
@@ -157,28 +155,5 @@ function ProductCollage({ images }: { images: { src: string; alt: string }[] }) 
         </div>
       ))}
     </div>
-  )
-}
-
-function FeaturedProduct({ product }: { product: CatalogProduct }) {
-  const { quickAdd } = useAddToCart()
-  return (
-    <li className="flex items-center justify-between gap-3 rounded-lg bg-card px-3 py-2.5 shadow-card">
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-label-lg">{product.name}</span>
-        <span className="text-body-sm text-muted-foreground tabular-nums">
-          {formatPEN(product.priceCents)} /{priceUnit(product)}
-        </span>
-      </div>
-      <button
-        type="button"
-        onClick={() => quickAdd(product)}
-        disabled={!product.isAvailable}
-        aria-label={`Agregar ${product.name}`}
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors duration-state-change hover:bg-primary/90 disabled:opacity-40"
-      >
-        <Plus className="size-5" aria-hidden />
-      </button>
-    </li>
   )
 }
