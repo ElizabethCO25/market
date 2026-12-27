@@ -9,6 +9,7 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 |---|---|---|
 | Bienvenida (4 pasos) y elección de distrito | `/` | Se muestra una vez por dispositivo. |
 | Catálogo semanal: búsqueda instantánea, 8 categorías (Frutas, Verduras, Germinados, Hierbas, Tubérculos, Abarrotes, Limpieza y Ofertas), carruseles "Lo que más pides" y "Promociones" | `/` | Precio por kg o unidad, promociones con precio regular tachado, agotados visibles. |
+| "Completa tu mercado semanal": sección en el home (debajo del catálogo de fruta y verdura) con una tarjeta por **Market Abarrotes** y **Market Limpieza** (conteo de productos, 2 destacados con agregado rápido, botón "Ver los N productos de..."); accesos directos con conteo también en el menú lateral | `/` | Jerarquía del home de la decisión 0022: fruta y verdura primero, abarrotes/limpieza visibles pero no protagonistas. |
 | Detalle de producto con elección de peso o unidades | `/` (diálogo) | Mínimo e incremento por producto. |
 | Carrito en panel lateral, persistente, con deshacer | cabecera | Avisa cambios de precio y agotados. |
 | Información legal (términos, privacidad, cancelaciones) | `/legal` | Textos editables en la base. |

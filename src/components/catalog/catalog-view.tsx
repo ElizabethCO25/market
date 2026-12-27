@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import type { Announcement, CatalogProduct } from "@/server/catalog"
 import { PROMO_FILTER, useUI } from "@/stores/ui"
 import { CategoryIcon } from "./category-icon"
+import { CompleteMarketSection } from "./complete-market-section"
 import { ProductCard } from "./product-card"
 import { SearchField } from "./search-field"
 
@@ -187,6 +188,8 @@ export function CatalogView() {
           </Button>
         )}
       </section>
+
+      {!filtering && <CompleteMarketSection products={catalog.products} onSelectCategory={pickCategory} />}
     </div>
   )
 }
