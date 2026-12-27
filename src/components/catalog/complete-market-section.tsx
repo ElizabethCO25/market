@@ -5,6 +5,7 @@
  * en el home, debajo de las secciones de fruta y verdura, sin competir por su protagonismo.
  */
 
+import Image from "next/image"
 import { ArrowRight, Plus, ShoppingBasket, SprayCan, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { brand } from "@/config/brand"
@@ -13,7 +14,6 @@ import { useAddToCart } from "@/hooks/use-add-to-cart"
 import { priceUnit } from "@/lib/product"
 import { cn } from "@/lib/utils"
 import type { CatalogProduct } from "@/server/catalog"
-import { ProductImage } from "./product-image"
 
 interface MarketSectionDef {
   categorySlug: string
@@ -24,6 +24,8 @@ interface MarketSectionDef {
   tone: "secondary" | "accent"
   /** Productos a destacar, elegidos por ser los más característicos de la categoría; si falta alguno, se completa con los primeros del catálogo. */
   featuredSlugs: string[]
+  /** Fotos de empaque curadas para el collage (entregadas por Elizabeth), sin la barra informativa de los proveedores. */
+  collageImages: { src: string; alt: string }[]
 }
 
 const SECTIONS: MarketSectionDef[] = [
@@ -35,6 +37,10 @@ const SECTIONS: MarketSectionDef[] = [
     icon: ShoppingBasket,
     tone: "secondary",
     featuredSlugs: ["atun-trozos-florida-6x140g", "fideos-tornillo-don-vittorio-250g"],
+    collageImages: [
+      { src: "/brand/completa-tu-mercado/faraon-arroz.png", alt: "Arroz Faraón" },
+      { src: "/brand/completa-tu-mercado/don-vittorio-pasta.png", alt: "Fideos Don Vittorio" },
+    ],
   },
   {
     categorySlug: "limpieza",
@@ -44,6 +50,10 @@ const SECTIONS: MarketSectionDef[] = [
     icon: SprayCan,
     tone: "accent",
     featuredSlugs: ["lejia-sapolio-770ml", "detergente-polvo-marsella-2kg"],
+    collageImages: [
+      { src: "/brand/completa-tu-mercado/clorox-lejia.png", alt: "Lejía Clorox" },
+      { src: "/brand/completa-tu-mercado/bolivar-detergente.png", alt: "Detergente Bolívar" },
+    ],
   },
 ]
 
@@ -109,7 +119,7 @@ function MarketCard({
             <p className="text-body-sm text-muted-foreground">{section.description}</p>
           </div>
         </div>
-        <ProductCollage products={featured} />
+        <ProductCollage images={section.collageImages} />
       </div>
       <ul className="flex flex-col gap-2">
         {featured.map((p) => (
@@ -128,21 +138,21 @@ function MarketCard({
   )
 }
 
-/** Collage de 2 fotos superpuestas con los productos destacados de la tarjeta. */
-function ProductCollage({ products }: { products: CatalogProduct[] }) {
-  if (products.length === 0) return null
+/** Collage de 2 fotos de empaque superpuestas, curadas para representar la categoría. */
+function ProductCollage({ images }: { images: { src: string; alt: string }[] }) {
+  if (images.length === 0) return null
   return (
     <div className="relative size-20 shrink-0">
-      {products.slice(0, 2).map((p, i) => (
+      {images.slice(0, 2).map((image, i) => (
         <div
-          key={p.id}
+          key={image.src}
           className={cn(
             "absolute size-14 overflow-hidden rounded-xl border-2 border-card bg-card shadow-card",
             i === 0 ? "top-0 left-0 z-10" : "right-0 bottom-0",
           )}
         >
           <div className="relative size-full p-1">
-            <ProductImage product={p} sizes="56px" />
+            <Image src={image.src} alt={image.alt} fill sizes="56px" className="object-contain" />
           </div>
         </div>
       ))}
