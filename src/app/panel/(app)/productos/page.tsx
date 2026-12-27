@@ -1,6 +1,6 @@
 /** Panel → Productos y precios: tabla con edición rápida y filtros. */
 
-import { FileUp, Plus } from "lucide-react"
+import { Download, FileUp, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -24,6 +24,11 @@ export default function Page({ searchParams }: PageProps<"/panel/productos">) {
   return (
     <>
       <PanelHeader title="Productos y precios" subtitle="Actualiza precios, modos de venta y mínimos por gramo o unidad">
+        <Button asChild variant="outline">
+          <Link href="/panel/productos/exportar" prefetch={false}>
+            <Download className="size-5" aria-hidden /> Descargar Excel
+          </Link>
+        </Button>
         <Button asChild variant="outline">
           <Link href="/panel/productos/importar">
             <FileUp className="size-5" aria-hidden /> Carga masiva
