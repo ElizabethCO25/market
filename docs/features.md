@@ -48,6 +48,7 @@ Reglas detalladas en `docs/domain/reglas-de-negocio.md`; decisiones en `docs/dec
 | Pedidos fijos: listado y pausa | `/panel/pedidos-fijos` |
 | Productos: edición rápida, ficha completa, promoción, foto, agotar/reactivar, alta de productos | `/panel/productos`, `/panel/productos/[id]`, `/panel/productos/nuevo` |
 | Carga masiva de precios con vista previa y reversión | `/panel/productos/importar` |
+| Descarga del catálogo completo (todas las categorías) y precios vigentes en Excel | `/panel/productos/exportar` |
 | Lista de compra del sábado: consolidada con totales, notas de merma, exportación a Excel y envío por WhatsApp con casillas | `/panel/ruta`, `/panel/exportar/compra` |
 | Ruta del domingo: orden automático desde Jesús María, cambio manual de posición y cobro | `/panel/ruta` |
 | Checklist de armado: verificación por producto, avisos de datos y cantidades | `/panel/armado` |
