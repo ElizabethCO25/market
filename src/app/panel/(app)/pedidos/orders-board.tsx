@@ -11,6 +11,7 @@ import { formatPEN } from "@/domain/money"
 import { ORDER_STATUS_LABEL, ORDER_STATUSES } from "@/domain/order-status"
 import { formatGrams } from "@/domain/quantity"
 import { dbDateFromKey, formatLimaDate, formatLimaDateTime, formatLimaShortDay, fromDbDate } from "@/domain/schedule"
+import { currentDeliveryKey } from "@/server/admin/delivery"
 import { deliveryDates, getAdminOrder, listAdminOrders, type AdminOrder } from "@/server/admin/orders"
 import { requireStaffPage } from "@/server/staff"
 import { OrderActions } from "./order-actions"
@@ -24,7 +25,7 @@ export async function OrdersBoard({ searchParams }: { searchParams: Promise<SP> 
   await requireStaffPage()
   const sp = await searchParams
   const current = { fecha: one(sp.fecha), estado: one(sp.estado), distrito: one(sp.distrito), q: one(sp.q), id: one(sp.id) }
-  const { keys, current: fecha, settings } = await deliveryDates(current.fecha)
+  const { keys, current: fecha, settings } = await deliveryDates(current.fecha, await currentDeliveryKey())
   const { orders, counts, total, estado } = await listAdminOrders({ ...current, fecha })
   const selectedCode = current.id ?? orders[0]?.code
   const selected = selectedCode ? await getAdminOrder(selectedCode) : null
