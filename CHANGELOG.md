@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 ### Corregido
 - Política de privacidad completa (Ley 29733 y D. S. 016-2024-JUS) con la divulgación de datos de Google y Uso Limitado; nueva página `/privacidad`. Google la había rechazado por contenido insuficiente.
 - Ruta abre en la fecha de reparto vigente. Antes, desde el cierre del viernes, mostraba la entrega de la semana siguiente justo cuando tocaba comprar y repartir.
+- Pedidos abre en la fecha de reparto vigente, igual que Ruta: antes, el domingo de reparto se abría ya en la entrega de la semana siguiente y había que elegir la fecha a mano.
 - Lista de compra: las unidades de productos por peso o unidad ya no se muestran como "kg", y el peso no se redondea a un decimal.
 - Ruta: al buscar, cada parada conserva su número real.
 - Panel: los combo boxes de todas las pantallas usan un solo componente (`src/components/ui/select.tsx`): lista con el estilo de Market, opciones alineadas con el texto del campo y flecha centrada (decisión 0015).
